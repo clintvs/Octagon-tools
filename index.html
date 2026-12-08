@@ -1,14 +1,14 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en-AU">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="darkreader-lock" />
 
-    <title>Killer Tools</title>
-    <meta itemprop="name" content="Killer Tools" />
-    <meta name="description" content="Browser-based PowerShell command builder and script library for MSP field techs and Windows sysadmins. Includes tools for M365 SKU decoding, Exchange NDR lookup, Group Policy reference, DNS checking, and more. Everything runs client-side in the browser, nothing gets sent to a server, and the whole project is open source." />
-    <meta itemprop="description" content="Browser-based PowerShell command builder and script library for MSP field techs and Windows sysadmins. Includes tools for M365 SKU decoding, Exchange NDR lookup, Group Policy reference, DNS checking, and more. Everything runs client-side in the browser, nothing gets sent to a server, and the whole project is open source." />
+    <title>Octagon Tools</title>
+    <meta itemprop="name" content="Octagon Tools" />
+    <meta name="description" content="Free browser-based tools for developers and IT professionals, provided by Octagon IT. Convert, generate, inspect and troubleshoot without creating an account." />
+    <meta itemprop="description" content="Free browser-based tools for developers and IT professionals, provided by Octagon IT. Convert, generate, inspect and troubleshoot without creating an account." />
 
     <link rel="author" href="humans.txt" />
 
@@ -20,35 +20,34 @@
     <link rel="icon" type="image/png" sizes="64x64" href="/favicon-64x64.png" />
     <link rel="icon" type="image/png" sizes="128x128" href="/favicon-128x128.png" />
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
-    <link rel="mask-icon" href="/safari-pinned-tab.svg" color="#4ADE80" />
-    <meta name="msapplication-TileColor" content="#0d0d0d" />
-    <meta name="theme-color" content="#0d0d0d" />
+    <link rel="mask-icon" href="/safari-pinned-tab.svg" color="#171344" />
+    <meta name="msapplication-TileColor" content="#171344" />
+    <meta name="theme-color" content="#171344" />
 
     <!-- open graph -->
-    <meta property="og:url" content="https://killertools.net/" />
+    <meta property="og:url" content="https://tools.octagonit.au/" />
     <meta property="og:type" content="website" />
-    <meta property="og:title" content="Killer Tools" />
-    <meta property="og:description" content="Browser-based PowerShell command builder and script library for MSP field techs and Windows sysadmins. Includes tools for M365 SKU decoding, Exchange NDR lookup, Group Policy reference, DNS checking, and more. Everything runs client-side in the browser, nothing gets sent to a server, and the whole project is open source." />
-    <meta property="og:image" content="https://killertools.net/og-image.jpg" />
+    <meta property="og:site_name" content="Octagon Tools" />
+    <meta property="og:title" content="Octagon Tools" />
+    <meta property="og:description" content="Free browser-based tools for developers and IT professionals, provided by Octagon IT." />
+    <meta property="og:image" content="https://tools.octagonit.au/og-image.png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:type" content="image/png" />
 
     <!-- twitter -->
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Killer Tools" />
-    <meta name="twitter:description" content="Browser-based PowerShell command builder and script library for MSP field techs and Windows sysadmins. Includes tools for M365 SKU decoding, Exchange NDR lookup, Group Policy reference, DNS checking, and more. Everything runs client-side in the browser, nothing gets sent to a server, and the whole project is open source." />
-    <meta name="twitter:image" content="https://killertools.net/og-image.jpg" />
-    <meta name="twitter:image:alt" content="Killer Tools — killertools.net" />
-
-<script defer src="https://koya.thekiller.net/script.js" data-website-id="1591e017-baaf-4c59-8c6d-fd43e590a58c"></script>
+    <meta name="twitter:title" content="Octagon Tools" />
+    <meta name="twitter:description" content="Free browser-based tools for developers and IT professionals, provided by Octagon IT." />
+    <meta name="twitter:image" content="https://tools.octagonit.au/og-image.png" />
+    <meta name="twitter:image:alt" content="Octagon IT" />
   <script>
     /* First paint: apply the saved theme before Vue mounts, so there is no
        white flash and no theme flicker (same trick as the landing pages). */
     (function () {
       var d = document.documentElement;
-      var bg = { dark: '#333333', light: '#b8b8b8', black: '#0d0d0d', blood: '#4a1f20', greed: '#0a5234', cyanotic: '#0a4a6e', ectoplasm: '#293c3f', decay: '#403f3b', malaise: '#303638', sepulchre: '#3a352f', delirium: '#343344', mourning: '#554c5d', trashpolka: '#333333' };
-      var t = 'dark';
+      var bg = { dark: '#110e33', light: '#ffffff' };
+      var t = 'light';
       try {
         var s = localStorage.getItem('kt-theme');
         if (s) { s = s.replace(/^"|"$/g, ''); if (bg[s]) { t = s; } }
@@ -61,7 +60,7 @@
       if (t !== 'light') { d.classList.add('dark'); }
       d.style.backgroundColor = bg[t];
       /* Saved accent (neutral themes only), cached by the style store */
-      if ({ dark: 1, light: 1, black: 1, trashpolka: 1 }[t]) {
+      if ({ dark: 1, light: 1 }[t]) {
         try {
           var v = localStorage.getItem('kt-av');
           if (v) {

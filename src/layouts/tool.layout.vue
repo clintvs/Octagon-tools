@@ -13,9 +13,9 @@ const toolTitle = computed<string>(() => t(`tools.${i18nKey.value}.title`, Strin
 const toolDescription = computed<string>(() => t(`tools.${i18nKey.value}.description`, String(route.meta.description)));
 
 const head = computed(() => {
-  const title = `${toolTitle.value} | Killer Tools`;
+  const title = `${toolTitle.value} | Octagon Tools`;
   const description = toolDescription.value;
-  const url = `https://killertools.net${route.path}`;
+  const url = `https://tools.octagonit.au${route.path}`;
   const jsonLd = {
     '@context': 'https://schema.org',
     '@type': 'SoftwareApplication',
@@ -31,8 +31,8 @@ const head = computed(() => {
     },
     'publisher': {
       '@type': 'Organization',
-      'name': 'Killer Tools',
-      'url': 'https://killertools.net',
+      'name': 'Octagon Tools',
+      'url': 'https://tools.octagonit.au',
     },
   };
   return {

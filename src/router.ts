@@ -23,8 +23,9 @@ const toolsRedirectRoutes = tools
 // live site after a deploy. A full page load at the target URL recovers both.
 let lastChunkReload = 0;
 function isChunkError(err: unknown): boolean {
-  return /Failed to fetch dynamically imported module|Importing a module script failed|error loading dynamically imported module/i
-    .test(String((err as Error)?.message ?? err));
+  return /Failed to fetch dynamically imported module|Importing a module script failed|error loading dynamically imported module/i.test(
+    String((err as Error)?.message ?? err),
+  );
 }
 
 const router = createRouter({
@@ -41,14 +42,9 @@ const router = createRouter({
       component: () => import('./pages/About.vue'),
     },
     {
-      path: '/android',
-      name: 'android',
-      component: () => import('./pages/AndroidApp.vue'),
-    },
-    {
-      path: '/mcp',
-      name: 'mcp',
-      component: () => import('./pages/Mcp.vue'),
+      path: '/privacy',
+      name: 'privacy',
+      component: () => import('./pages/Privacy.vue'),
     },
     ...toolsRoutes,
     ...toolsRedirectRoutes,

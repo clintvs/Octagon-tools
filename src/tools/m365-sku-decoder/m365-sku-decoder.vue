@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { ExternalLink } from '@vicons/tabler';
 import { useDataI18n } from '@/composable/dataI18n';
 import { useFuzzySearch } from '@/composable/fuzzySearch';
 import { skusByCategory } from './m365-sku-decoder.constants';
@@ -54,6 +55,36 @@ function copyValue(value: string) {
 
 <template>
   <div style="flex: 1 1 900px; max-width: 1600px; margin-top: 0;">
+    <div class="sku-resource-grid mb-5">
+      <a
+        class="sku-resource-card"
+        href="https://msportals.io/"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        <div class="sku-resource-heading">
+          <strong>MSPortals.io</strong>
+          <n-icon :component="ExternalLink" size="16" />
+        </div>
+        <span>Microsoft admin portals, training links, support resources and licensing references in one directory.</span>
+        <small>Maintained by Adam Fowler</small>
+      </a>
+
+      <a
+        class="sku-resource-card"
+        href="https://m365maps.com/"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        <div class="sku-resource-heading">
+          <strong>M365 Maps</strong>
+          <n-icon :component="ExternalLink" size="16" />
+        </div>
+        <span>Visual licensing maps, plan comparisons, feature matrices and Microsoft 365 architecture guides.</span>
+        <small>Maintained by Aaron Dinnage</small>
+      </a>
+    </div>
+
     <c-input-text
       v-model:value="search"
       :placeholder="t('tools.m365-sku-decoder.ui.searchPlaceholder')"
@@ -61,10 +92,6 @@ function copyValue(value: string) {
       raw-text
       mb-4
     />
-
-    <div class="sku-see-also mb-6 text-xs">
-      {{ tr('See also:') }} <a href="https://m365maps.com" target="_blank" rel="noopener" class="sku-see-also-link">M365 Maps</a> {{ tr('by Aaron Dinnage') }}
-    </div>
 
     <div v-for="{ skus, category } of filtered" :key="category" class="sku-section">
       <div class="sku-category-header">
@@ -110,6 +137,63 @@ function copyValue(value: string) {
 
 .sku-section {
   margin-bottom: 32px;
+}
+
+.sku-resource-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.sku-resource-card {
+  display: flex;
+  min-height: 116px;
+  flex-direction: column;
+  gap: 7px;
+  padding: 16px 18px;
+  border: 1px solid rgba(var(--kt-accent-rgb), 0.28);
+  border-radius: 12px;
+  background: var(--kt-panel);
+  color: var(--n-text-color);
+  text-decoration: none;
+  box-shadow: 0 4px 16px rgba(23, 19, 68, 0.06);
+  transition: border-color 0.15s, transform 0.15s, box-shadow 0.15s;
+}
+
+.sku-resource-card:hover {
+  border-color: var(--kt-accent);
+  box-shadow: 0 8px 22px rgba(23, 19, 68, 0.1);
+  transform: translateY(-2px);
+}
+
+.sku-resource-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--kt-accent);
+}
+
+.sku-resource-card strong {
+  font-family: 'Montserrat', sans-serif;
+  font-size: 0.95rem;
+}
+
+.sku-resource-card > span {
+  color: var(--n-text-color-2);
+  font-size: 0.78rem;
+  line-height: 1.5;
+}
+
+.sku-resource-card small {
+  margin-top: auto;
+  color: var(--n-text-color-3);
+  font-size: 0.68rem;
+}
+
+@media (max-width: 680px) {
+  .sku-resource-grid {
+    grid-template-columns: 1fr;
+  }
 }
 
 .sku-category-header {
@@ -198,18 +282,7 @@ function copyValue(value: string) {
   line-height: 1.5;
 }
 
-.sku-see-also {
-  color: rgba(255, 255, 255, 0.4);
-}
-
-.sku-see-also-link {
-  color: var(--kt-accent);
-  text-decoration: none;
-}
-
 /* ── Light mode ── */
-html:not(.dark) .sku-see-also       { color: rgba(0, 0, 0, 0.50) !important; }
-html:not(.dark) .sku-see-also-link  { color: #0d7033 !important; }
 html:not(.dark) .sku-category-header { color: #0d7033 !important; border-bottom-color: rgba(13, 112, 51, 0.25) !important; }
 html:not(.dark) .sku-name           { color: rgba(0, 0, 0, 0.85) !important; }
 html:not(.dark) .sku-string-id      { color: #0d7033 !important; }

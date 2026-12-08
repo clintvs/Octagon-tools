@@ -3,10 +3,10 @@ import { escape, unescape } from 'lodash';
 
 const { t } = useI18n();
 
-const escapeInput = ref('<a href="https://killertools.net">Killer Tools & Utilities</a>');
+const escapeInput = ref('<a href="https://tools.octagonit.au">Octagon Tools & Utilities</a>');
 const escapeOutput = computed(() => escape(escapeInput.value));
 
-const unescapeInput = ref('&lt;a href=&quot;https://killertools.net&quot;&gt;Killer Tools &amp; Utilities&lt;/a&gt;');
+const unescapeInput = ref('&lt;a href=&quot;https://tools.octagonit.au&quot;&gt;Octagon Tools &amp; Utilities&lt;/a&gt;');
 const unescapeOutput = computed(() => unescape(unescapeInput.value));
 
 const copiedEscape = ref(false);

@@ -7,20 +7,19 @@ import { accentTriple, themeInputColor } from '@/themes';
 import { grainTileUrl, parseColor } from '@/utils/grain-tile';
 import { applyTrashPolka, clearTrashPolka } from '@/utils/trash-polka-layers';
 
-const VALID_THEMES: KtThemeKey[] = ['dark', 'light', 'black', 'blood', 'greed', 'cyanotic', 'ectoplasm', 'decay', 'malaise', 'sepulchre', 'delirium', 'mourning', 'trashpolka'];
+const VALID_THEMES: KtThemeKey[] = ['dark', 'light'];
 const VALID_ACCENTS: (KtAccentKey | '')[] = ['', 'red', 'orange', 'yellow', 'green', 'teal', 'blue', 'purple', 'magenta'];
 
 export const useStyleStore = defineStore('style', {
   state: () => {
-    // Six-theme engine (Grunge port). Default = Dark(Teal); saved choice wins.
-    const ktTheme = useStorage('kt-theme', 'dark') as Ref<KtThemeKey>;
+    const ktTheme = useStorage('kt-theme', 'light') as Ref<KtThemeKey>;
     if (!VALID_THEMES.includes(ktTheme.value)) {
-      ktTheme.value = 'dark';
+      ktTheme.value = 'light';
     }
 
     // Accent override for the neutral themes (Dark/Light/Black). Defaults to
     // teal (site identity); empty string = the theme's own default accent.
-    const ktAccent = useStorage('kt-accent', 'teal') as Ref<KtAccentKey | ''>;
+    const ktAccent = useStorage('kt-accent', 'blue') as Ref<KtAccentKey | ''>;
     if (!VALID_ACCENTS.includes(ktAccent.value)) {
       ktAccent.value = '';
     }
@@ -34,7 +33,7 @@ export const useStyleStore = defineStore('style', {
 
     // Film Grain switch from the theme flyout, on by default (family app
     // behavior). Off clears --kt-grain-img so every grained surface goes flat.
-    const ktGrain = useStorage('kt-grain', true) as Ref<boolean>;
+    const ktGrain = useStorage('kt-grain', false) as Ref<boolean>;
 
     const isDarkTheme = computed(() => ktTheme.value !== 'light');
     const isSmallScreen = useMediaQuery('(max-width: 900px)');

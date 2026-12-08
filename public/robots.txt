@@ -1,4 +1,4 @@
 User-agent: *
 Disallow:
 
-Sitemap: https://killertools.net/sitemap.xml
+Sitemap: https://tools.octagonit.au/sitemap.xml

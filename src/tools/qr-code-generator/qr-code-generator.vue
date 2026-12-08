@@ -14,7 +14,7 @@ type Mode = 'text' | 'wifi';
 const mode = ref<Mode>('text');
 
 // Text / URL input
-const text = ref('https://killertools.net');
+const text = ref('https://tools.octagonit.au');
 
 // Wi-Fi inputs
 const ssid = ref('');

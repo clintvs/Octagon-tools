@@ -14,7 +14,7 @@ export const NEUTRAL_THEMES: KtThemeKey[] = ['dark', 'light', 'black'];
 
 // Themes with an accent picker: the neutral three plus Trash Polka, which keeps
 // its own accent choice (KillerUI stores it per family, Red by default)
-export const ACCENT_THEMES: KtThemeKey[] = [...NEUTRAL_THEMES, 'trashpolka'];
+export const ACCENT_THEMES: KtThemeKey[] = [];
 
 export function accentFamilyOf(theme: KtThemeKey): KtAccentFamily | null {
   return theme === 'light' || theme === 'black' || theme === 'dark' || theme === 'trashpolka' ? theme : null;
@@ -26,8 +26,8 @@ export function accentFamilyOf(theme: KtThemeKey): KtAccentFamily | null {
 // headings read over the ink. Steve chose site-only on 2026-11-24.
 export const ktAccents: Record<KtAccentFamily, Record<KtAccentKey, string>> = {
   trashpolka: { red: '#D7263D', orange: '#EE7B22', yellow: '#EED500', green: '#7A9A3A', teal: '#1E9A96', blue: '#5E8EE8', purple: '#8A4CC2', magenta: '#E4588E' },
-  dark: { red: '#DD504B', orange: '#E8962C', yellow: '#EAD900', green: '#1EA54C', teal: '#1FB8A8', blue: '#50AEE8', purple: '#B982E3', magenta: '#FF52C9' },
-  light: { red: '#931A1A', orange: '#C7710F', yellow: '#2B2A24', green: '#1B5E20', teal: '#0D827E', blue: '#18608E', purple: '#5A1690', magenta: '#A60070' },
+  dark: { red: '#DD504B', orange: '#E8962C', yellow: '#EAD900', green: '#1EA54C', teal: '#1FB8A8', blue: '#60c7ca', purple: '#8f8fce', magenta: '#FF52C9' },
+  light: { red: '#931A1A', orange: '#C7710F', yellow: '#2B2A24', green: '#1B5E20', teal: '#0D827E', blue: '#5757a6', purple: '#3f3f8c', magenta: '#A60070' },
   black: { red: '#FF2929', orange: '#FF910A', yellow: '#FFEB00', green: '#00FF66', teal: '#0AFFE7', blue: '#298DFF', purple: '#B829FF', magenta: '#FF2BBD' },
 };
 
@@ -46,9 +46,9 @@ export const THEME_DEFAULT_ACCENT: Partial<Record<KtThemeKey, KtAccentKey>> = {
 // so every accent follows the two-color rule on the site.
 const ktAccentSel: Record<KtAccentFamily, Record<KtAccentKey, string>> = {
   trashpolka: { red: '#4A1218', orange: '#55300E', yellow: '#EED500', green: '#303A1D', teal: '#153A39', blue: '#1D2D4A', purple: '#352346', magenta: '#502636' },
-  dark: { red: '#5E1C1C', orange: '#5E3B16', yellow: '#2A2908', green: '#1C5E38', teal: '#1C5E5C', blue: '#1C3B5E', purple: '#411C5E', magenta: '#2A0D24' },
+  dark: { red: '#5E1C1C', orange: '#5E3B16', yellow: '#2A2908', green: '#1C5E38', teal: '#1C5E5C', blue: '#34316f', purple: '#411C5E', magenta: '#2A0D24' },
   black: { red: '#380000', orange: '#4E2900', yellow: '#2E2B00', green: '#003314', teal: '#003832', blue: '#0A2C50', purple: '#250038', magenta: '#2E0022' },
-  light: { red: '#931A1A', orange: '#C7710F', yellow: '#FFD94D', green: '#1B5E20', teal: '#0D827E', blue: '#18608E', purple: '#5A1690', magenta: '#A60070' },
+  light: { red: '#931A1A', orange: '#C7710F', yellow: '#FFD94D', green: '#1B5E20', teal: '#0D827E', blue: '#5757a6', purple: '#3f3f8c', magenta: '#A60070' },
 };
 
 function hexToRgb(hex: string): [number, number, number] {
@@ -267,7 +267,7 @@ function buildLightOverrides(t: AccentTriple): GlobalThemeOverrides {
       primaryColorHover: `${t.hover}FF`,
       primaryColorPressed: `${t.pressed}FF`,
       primaryColorSuppl: `${t.hover}FF`,
-      bodyColor: '#b8b8b8',
+      bodyColor: '#ffffff',
       textColorBase: '#1a1e22',
       textColor1: '#1a1e22',
       textColor2: '#2e3440',
@@ -290,14 +290,14 @@ function buildLightOverrides(t: AccentTriple): GlobalThemeOverrides {
     },
 
     Layout: {
-      color: '#b8b8b8',
-      siderColor: '#c8c8c8',
-      siderBorderColor: '#b0b0b0',
+      color: '#ffffff',
+      siderColor: '#f3f4fb',
+      siderBorderColor: '#e1e2f0',
     },
 
     Card: {
-      color: '#d8d8d8',
-      borderColor: '#bebebe',
+      color: '#ffffff',
+      borderColor: '#e1e2f0',
     },
 
     AutoComplete: {
@@ -322,7 +322,7 @@ function buildLightOverrides(t: AccentTriple): GlobalThemeOverrides {
 // Surface palettes for the dark-family themes (accent fields injected per call)
 const SURFACES: Record<Exclude<KtThemeKey, 'light'>, Omit<DarkPalette, 'accent' | 'accentHex' | 'accentHover' | 'accentPressed' | 'accentSel'>> = {
   black: { bg: '#0d0d0d', chrome: '#000000', chromeBorder: '#1f1f1f', panel: '#000000', panelBorder: '#2a2a2a', input: '#000000', popup: '#121212', tableTd: '#000000', tableTh: '#050505', notif: '#121212' },
-  dark: { bg: '#333333', chrome: '#1c1c1c', chromeBorder: '#2e2e2e', panel: '#3a3a3a', panelBorder: '#2e2e2e', input: '#2b2b2b', popup: '#141414', tableTd: '#2f2f2f', tableTh: '#262626', notif: '#141414' },
+  dark: { bg: '#110e33', chrome: '#171344', chromeBorder: '#2f2a6e', panel: '#1e1a55', panelBorder: '#2f2a6e', input: '#171344', popup: '#1e1a55', tableTd: '#1e1a55', tableTh: '#171344', notif: '#1e1a55', text: '#f2f2fb', text2: '#c4c3e3', textAccent: '#60c7ca' },
   blood: { bg: '#4a1f20', chrome: '#1e0a0b', chromeBorder: '#3a1a1d', panel: '#321416', panelBorder: '#3a1a1d', input: '#2a1012', popup: '#160607', tableTd: '#321416', tableTh: '#3a1a1d', notif: '#160607', text: '#fffde8', text2: '#b09e9c', textAccent: '#f8c99e' },
   greed: { bg: '#0a5234', chrome: '#001e13', chromeBorder: '#07371f', panel: '#003824', panelBorder: '#07371f', input: '#00301f', popup: '#00140c', tableTd: '#003824', tableTh: '#07371f', notif: '#00140c', text: '#fffde8', text2: '#a6a99a', textAccent: '#e0d49a' },
   cyanotic: { bg: '#0a4a6e', chrome: '#001a28', chromeBorder: '#093250', panel: '#002e48', panelBorder: '#093250', input: '#00283e', popup: '#000f1a', tableTd: '#002e48', tableTh: '#093250', notif: '#000f1a', text: '#fffde8', text2: '#9ba3ac', textAccent: '#e0d49a' },
@@ -380,19 +380,8 @@ export interface KtThemeDef {
 }
 
 export const ktThemes: KtThemeDef[] = [
-  { key: 'dark', label: 'Dark', isDark: true, swatchBg: '#2b2b2b', swatchAccent: '#50AEE8' },
-  { key: 'light', label: 'Light', isDark: false, swatchBg: '#e8e8e8', swatchAccent: '#18608E' },
-  { key: 'black', label: 'Black', isDark: true, swatchBg: '#000000', swatchAccent: '#0AFFE7' },
-  { key: 'blood', label: 'Blood', isDark: true, swatchBg: '#73000e', swatchAccent: '#f8c99e' },
-  { key: 'greed', label: 'Greed', isDark: true, swatchBg: '#004d32', swatchAccent: '#e0d49a' },
-  { key: 'cyanotic', label: 'Cyanotic', isDark: true, swatchBg: '#003450', swatchAccent: '#e0d49a' },
-  { key: 'ectoplasm', label: 'Ectoplasm', isDark: true, swatchBg: '#5e1764', swatchAccent: '#ead900' },
-  { key: 'decay', label: 'Decay', isDark: true, swatchBg: '#403f3b', swatchAccent: '#d1c8aa' },
-  { key: 'malaise', label: 'Malaise', isDark: true, swatchBg: '#563343', swatchAccent: '#ffb199' },
-  { key: 'sepulchre', label: 'Sepulchre', isDark: true, swatchBg: '#3a352f', swatchAccent: '#8ccac8' },
-  { key: 'delirium', label: 'Delirium', isDark: true, swatchBg: '#641d25', swatchAccent: '#f29200' },
-  { key: 'mourning', label: 'Mourning', isDark: true, swatchBg: '#554c5d', swatchAccent: '#ffa9bd' },
-  { key: 'trashpolka', label: 'Trash Polka', isDark: true, swatchBg: '#000000', swatchAccent: '#D7263D' },
+  { key: 'dark', label: 'Dark', isDark: true, swatchBg: '#171344', swatchAccent: '#60c7ca' },
+  { key: 'light', label: 'Light', isDark: false, swatchBg: '#ffffff', swatchAccent: '#5757a6' },
 ];
 
 export const ktThemeByKey = Object.fromEntries(ktThemes.map(t => [t.key, t])) as Record<KtThemeKey, KtThemeDef>;

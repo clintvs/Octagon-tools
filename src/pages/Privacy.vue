@@ -5,7 +5,7 @@ const { t } = useI18n();
 
 const privacyTitle = computed(() => t('metadata.privacyTitle'));
 const privacyDescription = computed(() => t('metadata.privacyDescription'));
-const privacyUrl = 'https://killertools.net/privacy';
+const privacyUrl = 'https://tools.octagonit.au/privacy';
 useHead({
   title: privacyTitle,
   link: [
@@ -36,14 +36,14 @@ useHead({
       {{ t('pages.privacy.overviewHeading') }}
     </h2>
     <p mb-4>
-      {{ t('pages.privacy.overviewIntro') }} (<a href="https://killertools.net" style="color: var(--kt-accent); text-decoration: none;">killertools.net</a>) {{ t('pages.privacy.overviewBody') }}
+      Octagon Tools (<a href="https://tools.octagonit.au" style="color: var(--kt-accent); text-decoration: none;">tools.octagonit.au</a>) is a free collection of browser-based utilities. This policy explains how the service handles your data.
     </p>
 
     <h2 mb-2 mt-6 text-lg font-bold>
       {{ t('pages.privacy.dataCollectionHeading') }}
     </h2>
     <p mb-4>
-      {{ t('pages.privacy.dataCollectionBody') }}
+      Most tools process data entirely in your browser. Data you enter is not sent to Octagon IT by this application. Tools that explicitly query an external service, such as public lookup or DNS services, send the relevant query to that service to return a result.
     </p>
 
     <h2 mb-2 mt-6 text-lg font-bold>
@@ -57,7 +57,7 @@ useHead({
       {{ t('pages.privacy.analyticsHeading') }}
     </h2>
     <p mb-4>
-      {{ t('pages.privacy.analyticsIntro') }} <a href="https://umami.is" target="_blank" rel="noopener" style="color: var(--kt-accent); text-decoration: none;">Umami</a>, {{ t('pages.privacy.analyticsBody') }}
+      This deployment does not include analytics or advertising trackers.
     </p>
 
     <h2 mb-2 mt-6 text-lg font-bold>
@@ -68,17 +68,10 @@ useHead({
     </p>
 
     <h2 mb-2 mt-6 text-lg font-bold>
-      {{ t('pages.privacy.androidAppHeading') }}
-    </h2>
-    <p mb-4>
-      {{ t('pages.privacy.androidAppBody') }}
-    </p>
-
-    <h2 mb-2 mt-6 text-lg font-bold>
       {{ t('pages.privacy.contactHeading') }}
     </h2>
     <p mb-8>
-      {{ t('pages.privacy.contactBody') }} <a href="mailto:steve@thekiller.net" style="color: var(--kt-accent); text-decoration: none;">steve@thekiller.net</a>.
+      If you have questions about this privacy policy, contact <a href="mailto:hello@octagonit.au" style="color: var(--kt-accent); text-decoration: none;">hello@octagonit.au</a>.
     </p>
   </div>
 </template>

@@ -1,8 +1,10 @@
 /* TEAM */
-Developer: Steve Riley
-Site: https://thekiller.net
-GitHub: https://github.com/SteveTheKiller
+Organisation: Octagon IT
+Site: https://octagonit.au
+Contact: hello@octagonit.au
 
 /* THANKS */
 Original project: IT-Tools by Corentin Thomasset
 Site: https://github.com/CorentinTh
+Fork base: Killer Tools by Steve Riley
+Site: https://github.com/SteveTheKiller/killer-tools-site
