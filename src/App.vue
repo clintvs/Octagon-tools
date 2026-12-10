@@ -105,36 +105,44 @@ body {
   min-height: 100%;
   margin: 0;
   padding: 0;
-  background: #b8b8b8;
+  background: #ffffff;
+  color: #171344;
+  font-family: 'Montserrat', 'Segoe UI', sans-serif;
 }
 
 html.dark body {
-  background: var(--kt-bg, #1c1c1c);
+  background: var(--kt-bg, #110e33);
 }
 
-/* Family faces, with their licenses beside the files in public/brand. Text
-   wordmarks pair Punktype (KtPunk, commercial license) for "Killer" with Lacquer
-   (KtAccent, OFL) for the app name, as the apps do. Headings and chrome use
-   Killer Sans (KtKiller, OFL). Killer Sans draws small for its em, so size-adjust
-   brings its line widths back to what the old typewriter face set and existing
-   font sizes keep their layout; KtPunk is scaled so its "K" matches a KtKiller
-   capital. */
 @font-face {
-  font-family: 'KtKiller';
-  src: url('/brand/KillerSans-Regular.ttf') format('truetype');
+  font-family: 'Montserrat';
+  src: url('/brand/Montserrat-Light.ttf') format('truetype');
   font-display: swap;
-  size-adjust: 110%;
+  font-weight: 300;
 }
 @font-face {
-  font-family: 'KtPunk';
-  src: url('/brand/Punktype.ttf') format('truetype');
+  font-family: 'Montserrat';
+  src: url('/brand/Montserrat-Regular.ttf') format('truetype');
   font-display: swap;
-  size-adjust: 78.2%;
+  font-weight: 400;
 }
 @font-face {
-  font-family: 'KtAccent';
-  src: url('/brand/Lacquer-Regular.ttf') format('truetype');
+  font-family: 'Montserrat';
+  src: url('/brand/Montserrat-Medium.ttf') format('truetype');
   font-display: swap;
+  font-weight: 500;
+}
+@font-face {
+  font-family: 'Montserrat';
+  src: url('/brand/Montserrat-SemiBold.ttf') format('truetype');
+  font-display: swap;
+  font-weight: 600;
+}
+@font-face {
+  font-family: 'Montserrat';
+  src: url('/brand/Montserrat-Bold.ttf') format('truetype');
+  font-display: swap;
+  font-weight: 700;
 }
 
 /* Header font roles. Lacquer is the primary heading face (page titles) and
@@ -143,23 +151,23 @@ html.dark body {
    wordmark the app name is set at 1.28em with no lift, which makes its capitals
    1.55x the height of the "Killer" capitals with no gap between them. */
 :root {
-  --kt-font-killer: 'KtKiller', 'Courier New', monospace;
-  --kt-font-wordmark: 'KtPunk', 'KtKiller', 'Courier New', monospace;
-  --kt-font-accent: 'KtAccent', 'KtKiller', 'Courier New', monospace;
-  --kt-font-page-title: var(--kt-font-accent);   /* tool page titles, About and Android h1, MCP h2 */
-  --kt-font-card-title: var(--kt-font-accent);   /* card and terminal titles, home and About section heads */
-  --kt-font-section: var(--kt-font-accent);      /* section rows and category headers, including the sidebar's */
-  --kt-font-menu: var(--kt-font-killer);         /* sidebar menu items, tabs and card buttons */
-  --kt-font-code: var(--kt-font-killer);         /* large ids: error hex, ports, event ids, NDR codes, acronyms */
-  --kt-font-ui: var(--kt-font-killer);           /* small chrome such as the titlebar KillerMCP button */
+  --kt-font-killer: 'Montserrat', 'Segoe UI', sans-serif;
+  --kt-font-wordmark: 'Montserrat', 'Segoe UI', sans-serif;
+  --kt-font-accent: 'Montserrat', 'Segoe UI', sans-serif;
+  --kt-font-page-title: var(--kt-font-accent);
+  --kt-font-card-title: var(--kt-font-accent);
+  --kt-font-section: var(--kt-font-accent);
+  --kt-font-menu: var(--kt-font-killer);
+  --kt-font-code: 'Consolas', 'Courier New', monospace;
+  --kt-font-ui: var(--kt-font-killer);
 }
 
 /* ── Theme engine CSS variables (six families, ported from the landing pages).
    The chrome vars drive the frame rails (titlebar, sidebar, statusbar); bg
    drives the content pane. data-kt-theme is set by the style store. ── */
 html[data-kt-theme='black']    { --kt-bg: #0d0d0d; --kt-chrome: #000000; --kt-chrome-border: #2a2a2a; --kt-panel: #000000; --kt-modal: #121212; --kt-accent: #0AFFE7; --kt-accent-2: #08CCB9; --kt-accent-sel: #003832; --kt-accent-rgb: 10, 255, 231; --kt-rail-text: #888888; --kt-grain-img: url('/grain-a17-highlights.png'); }
-html[data-kt-theme='dark']     { --kt-bg: #333333; --kt-chrome: #1c1c1c; --kt-chrome-border: #2e2e2e; --kt-panel: #3a3a3a; --kt-modal: #141414; --kt-accent: #50AEE8; --kt-accent-2: #3E93C9; --kt-accent-sel: #1C3B5E; --kt-accent-rgb: 80, 174, 232; --kt-rail-text: #9a9a9a; --kt-grain-img: url('/grain-a17.png'); }
-html[data-kt-theme='light']    { --kt-bg: #b8b8b8; --kt-chrome: #c8c8c8; --kt-chrome-border: #b0b0b0; --kt-panel: #d8d8d8; --kt-modal: #ffffff; --kt-accent: #18608E; --kt-accent-2: #124C73; --kt-accent-sel: #18608E; --kt-accent-rgb: 24, 96, 142; --kt-rail-text: #555555; --kt-grain-img: url('/grain-a28.png'); }
+html[data-kt-theme='dark']     { --kt-bg: #110e33; --kt-chrome: #171344; --kt-chrome-border: #2f2a6e; --kt-panel: #1e1a55; --kt-modal: #1e1a55; --kt-accent: #60c7ca; --kt-accent-2: #8adbdd; --kt-accent-sel: #34316f; --kt-accent-rgb: 96, 199, 202; --kt-rail-text: #c4c3e3; --kt-grain-img: none; }
+html[data-kt-theme='light']    { --kt-bg: #ffffff; --kt-chrome: #f3f4fb; --kt-chrome-border: #e1e2f0; --kt-panel: #ffffff; --kt-modal: #ffffff; --kt-accent: #5757a6; --kt-accent-2: #3f3f8c; --kt-accent-sel: #5757a6; --kt-accent-rgb: 87, 87, 166; --kt-rail-text: #4b4a6e; --kt-grain-img: none; }
 /* Colored themes: accent = the warm family cream (KillerPDF voice), off-white
    #fffde8 is the TEXT tone (accent-2), never the accent */
 html[data-kt-theme='blood']    { --kt-bg: #4a1f20; --kt-chrome: #1e0a0b; --kt-chrome-border: #3a1a1d; --kt-panel: #321416; --kt-modal: #160607; --kt-accent: #f8c99e; --kt-accent-2: #fffde8; --kt-accent-sel: rgba(255, 255, 255, 0.27); --kt-accent-rgb: 248, 201, 158; --kt-rail-text: #b09e9c; --kt-grain-img: url('/grain-a17.png'); }
@@ -184,8 +192,8 @@ html[data-kt-theme='trashpolka'] { --kt-bg: #333333; --kt-chrome: #000000; --kt-
 /* Menu and flyout border: the apps' neutral MenuBorderBrush. Menus, flyouts
    and the accent bar never take an accent border. */
 html[data-kt-theme='black']     { --kt-menu-border: #1c1c1c; --kt-menu-hover: #333333; }
-html[data-kt-theme='dark']      { --kt-menu-border: #404040; --kt-menu-hover: #404040; }
-html[data-kt-theme='light']     { --kt-menu-border: #a8a8a8; --kt-menu-hover: #b2b2b2; }
+html[data-kt-theme='dark']      { --kt-menu-border: #3a357d; --kt-menu-hover: #2d2969; }
+html[data-kt-theme='light']     { --kt-menu-border: #e1e2f0; --kt-menu-hover: #e9eaf6; }
 html[data-kt-theme='blood']     { --kt-menu-border: #633030; --kt-menu-hover: #54201f; }
 html[data-kt-theme='greed']     { --kt-menu-border: #07371f; --kt-menu-hover: #00593a; }
 html[data-kt-theme='cyanotic']  { --kt-menu-border: #093250; --kt-menu-hover: #0a5478; }

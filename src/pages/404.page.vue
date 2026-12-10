@@ -3,7 +3,7 @@ import { useHead } from '@unhead/vue';
 
 const { t } = useI18n();
 
-useHead({ title: computed(() => `${t('404.notFound')} | Killer Tools`) });
+useHead({ title: computed(() => `${t('404.notFound')} | Octagon Tools`) });
 </script>
 
 <template>
@@ -12,7 +12,7 @@ useHead({ title: computed(() => `${t('404.notFound')} | Killer Tools`) });
          top stripe, and hover pop from the global stylesheet -->
     <div class="terminal-block kt-terminal">
       <p class="prompt">
-        <span class="green">>_</span><span class="prompt-name">killer-tools</span>
+        <span class="green">>_</span><span class="prompt-name">octagon-tools</span>
       </p>
       <p class="command">
         <span class="green">$ </span>

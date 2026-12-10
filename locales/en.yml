@@ -1,12 +1,12 @@
 metadata:
-  homeTitle: Killer Tools - Handy online tools for developers and IT pros
-  homeDescription: A free, open-source collection of handy online tools for developers, sysadmins, and IT pros. Converters, generators, network utilities, and more. No ads, no tracking.
-  aboutTitle: About - Killer Tools
-  aboutDescription: 'About Killer Tools: a free, open-source collection of handy online tools for developers, sysadmins, and IT pros.'
+  homeTitle: Octagon Tools - Handy online tools for developers and IT pros
+  homeDescription: A free collection of browser-based tools for developers, sysadmins, and IT professionals. Converters, generators, network utilities, and more, provided by Octagon IT.
+  aboutTitle: About - Octagon Tools
+  aboutDescription: 'About Octagon Tools: practical browser-based utilities for developers, sysadmins, and IT professionals.'
   androidTitle: Android App - Killer Tools
   androidDescription: 'Killer Tools for Android: the whole killertools.net toolbox as a native app. Currently in closed beta on Google Play, with testers needed.'
-  privacyTitle: Privacy Policy - Killer Tools
-  privacyDescription: Privacy policy for Killer Tools. No tracking, no cookies, no data collection. All tool processing happens in your browser.
+  privacyTitle: Privacy Policy - Octagon Tools
+  privacyDescription: Privacy policy for Octagon Tools. No advertising or analytics; most tool processing happens in your browser.
 home:
   categories:
     newestTools: Newest tools
@@ -17,17 +17,17 @@ home:
   toggleMenu: Toggle menu
   home: Home
   uiLib: UI Lib
-  support: Support killer-tools development
-  buyMeACoffee: Buy me a coffee
+  support: Contact Octagon IT
+  buyMeACoffee: Contact Octagon IT
   follow:
-    title: You like killer-tools?
-    p1: Give me a star on
-    githubRepository: StevetheKiller GitHub repository
+    title: Need help with business IT?
+    p1: Talk to
+    githubRepository: Octagon IT website
     thankYou: Thank you!
   nav:
-    github: GitHub repository
-    githubRepository: killer-tools GitHub repository
-    about: About  killer-tools
+    github: Octagon IT
+    githubRepository: Octagon IT website
+    about: About Octagon Tools
     aboutLabel: About
     darkMode: Dark mode
     lightMode: Light mode
@@ -1070,7 +1070,7 @@ tools:
     title: ASCII Word Art Generator
     description: Create ASCII word art text with many fonts and styles.
   killer-scripts:
-    title: Killer Scripts
+    title: Octa Scripts
     description: PowerShell scripts for Windows administration and MSP field work.
     ui:
       loadError: Failed to load scripts from GitHub. Check your connection or try again.
@@ -1083,6 +1083,26 @@ tools:
       infoDownloadMiddle: button saves the
       infoDownloadSuffix: file to your machine for manual use.
       license: The scripts are free and open source under the MIT License.
+      ciaopsPicks:
+        title: CIAOPS Picks
+        subtitle: Curated Microsoft 365 scripts from directorcia/Office365.
+        openRepo: Open CIAOPS Repo ↗
+        items:
+          graphSignins:
+            name: graph-signins-get.ps1
+            description: Pull recent sign-in data to investigate suspicious access and auth failures.
+          graphGlobalAdmins:
+            name: graph-globaladmins-get.ps1
+            description: Quick snapshot of current Global Administrator membership.
+          o365MsgTrace:
+            name: o365-msgtrace.ps1
+            description: Trace Exchange Online delivery paths for message troubleshooting.
+          o365MxCheck:
+            name: o365-mx-check.ps1
+            description: Validate MX setup and mail routing posture for a tenant domain.
+          mggraphSscoreGet:
+            name: mggraph-sscore-get.ps1
+            description: Export Microsoft Secure Score data for baseline and trend reporting.
   powershell-builder:
     title: PowerShell Builder
     description: Pick a cmdlet, fill in the parameters, and copy your finished PowerShell command.
@@ -1333,7 +1353,7 @@ tools:
     description: Free shell for power users. A file browser, a terminal and a text editor share one window, one tab strip and one set of keys.
   domain-lookup:
     title: Domain Lookup
-    description: WHOIS registration details and email DNS checks (MX, SPF, DKIM, DMARC) for any domain in a single view.
+    description: Live DNS records, WHOIS details and email security checks (MX, SPF, DKIM, DMARC) for any domain.
     ui:
       statusDesc:
         active: Domain is active and operational.
@@ -1366,14 +1386,19 @@ tools:
       updated: Updated
       expires: Expires
       noMx: No MX records found.
+      nullMx: this domain intentionally does not accept email
       dnsFailed: DNS lookup failed.
       noSpf: No SPF record found.
       noDkim: No DKIM records found for common selectors. Custom selectors may still exist.
       noDmarc: No DMARC record found. Domain is unprotected against spoofing.
       spfPlusAll: 'Warning: +all is dangerous because it allows any server to send mail as this domain.'
       spfNeutralAll: 'Warning: ?all is neutral and provides no protection.'
+      spfSoftFailAll: 'Warning: ~all uses soft fail and may not prevent spoofed email.'
+      spfLookupLimit: 'Warning: The SPF record references {count} DNS lookups; the SPF limit is 10.'
       dmarcPNone: 'Warning: p=none is monitor only, with no enforcement. Emails will not be rejected.'
       dmarcNoRua: 'Warning: No aggregate report address (rua=). You will not receive DMARC reports.'
+      dmarcNoSubdomainPolicy: 'Warning: No strict subdomain policy is defined. Add sp=quarantine or sp=reject when ready.'
+      dmarcMultipleRecords: 'Critical: Multiple DMARC records were found. DMARC permits only one record.'
       pass: Pass
       fail: Fail
       warning: Warning
@@ -1383,7 +1408,7 @@ tools:
       overallWarn: Some records exist but have configuration issues worth reviewing.
       rdapHttpError: 'HTTP {status}: the domain may not exist or the TLD is unsupported.'
       lookupFailed: Lookup failed.
-      domainPlaceholder: Enter a domain (e.g. killertools.net)
+      domainPlaceholder: Enter a domain (e.g. octagonit.au)
       searching: Searching...
       search: Search
       signed: Signed
@@ -1402,6 +1427,12 @@ tools:
       spfRecord: SPF Record
       dkimRecords: DKIM Records
       dmarcRecord: DMARC Record
+      liveDns: Live DNS
+      liveDnsTag: Cloudflare DNS
+      noRecord: No record found.
+      reportTitle: Domain diagnostics
+      copyReport: Copy report
+      downloadJson: Download JSON
       role:
         registrant: registrant
         administrative: administrative
@@ -1729,7 +1760,7 @@ tools:
       rawPlaceholder: Paste your raw YAML here...
       prettifiedLabel: Prettified version of your YAML
   killer-modules:
-    title: Killer Modules
+    title: Octa Modules
     description: PowerShell modules for Windows administration and MSP field work. Install from the PowerShell Gallery.
     ui:
       repo: Repo
@@ -1814,7 +1845,7 @@ layouts:
     sourceOnGithub: Source on Github
   base:
     collapseMenu: Collapse menu
-    homeLabel: KillerTools home
+    homeLabel: Octagon Tools home
 ui:
   diffEditor:
     originalLabel: ORIGINAL

@@ -1,406 +1,127 @@
 <script setup lang="ts">
 import { useHead } from '@unhead/vue';
 
-const { t } = useI18n();
+const title = 'About - Octagon Tools';
+const description = 'About Octagon Tools, a free collection of practical browser-based utilities from Octagon IT.';
+const url = 'https://tools.octagonit.au/about';
 
-const aboutTitle = computed(() => t('metadata.aboutTitle'));
-const aboutDescription = computed(() => t('metadata.aboutDescription'));
-const aboutUrl = 'https://killertools.net/about';
 useHead({
-  title: aboutTitle,
-  link: [{ rel: 'canonical', href: aboutUrl }],
+  title,
+  link: [{ rel: 'canonical', href: url }],
   meta: [
-    { name: 'description', content: aboutDescription },
-    { property: 'og:title', content: aboutTitle },
-    { property: 'og:description', content: aboutDescription },
-    { property: 'og:url', content: aboutUrl },
-    { property: 'og:type', content: 'website' },
-    { name: 'twitter:title', content: aboutTitle },
-    { name: 'twitter:description', content: aboutDescription },
+    { name: 'description', content: description },
+    { property: 'og:title', content: title },
+    { property: 'og:description', content: description },
+    { property: 'og:url', content: url },
+    { name: 'twitter:title', content: title },
+    { name: 'twitter:description', content: description },
   ],
 });
 </script>
 
-<!-- eslint-disable vue/singleline-html-element-content-newline, vue/multiline-html-element-content-newline -->
 <template>
-  <div class="about-wrapper">
-
-    <!-- Row 1: terminal left, killer apps right -->
-    <div class="about-main">
-
-      <!-- Left column. A wrapper, not a bare card: the About card and the "Missing a tool"
-           card both live here, and .about-main is a two-column grid - a third direct child
-           would be laid out as a grid cell of its own and break the columns. -->
-      <div class="about-left">
-
-        <!-- Grunge card (family standard): dark grained surface, rounded, replaces the old terminal chrome -->
-        <div class="g-card">
-          <div class="terminal-body">
-            <div class="prompt-line">
-              <img class="site-icon" src="/app-icon-512.png" alt="">
-              <h1 class="site-title killer-font">{{ t('pages.about.heading') }}</h1>
-            </div>
-            <p>
-              {{ t('pages.about.intro') }}
-            </p>
-            <p>
-              {{ t('pages.about.originPrefix') }}
-              <a href="https://github.com/CorentinTh/it-tools" target="_blank" rel="noopener" style="white-space: nowrap">IT-Tools</a>
-              {{ t('pages.about.originMid') }}
-              <a href="https://github.com/CorentinTh" target="_blank" rel="noopener">Corentin Thomasset</a>
-              {{ t('pages.about.originSuffix') }}
-            </p>
-            <p>
-              {{ t('pages.about.scriptsLibrary') }}
-            </p>
-            <p>
-              {{ t('pages.about.privacyBody') }}
-            </p>
-            <p class="last">
-              {{ t('pages.about.maintainedByPrefix') }}
-              <a href="https://thekiller.net" target="_blank" rel="noopener">Steve the Killer</a>.
-              {{ t('pages.about.maintainedByMid') }}
-              <a href="https://www.buymeacoffee.com/StevetheKiller" target="_blank" rel="noopener">{{ t('pages.about.buyMeCoffee') }}</a>
-              {{ t('pages.about.maintainedBySuffix') }}
-            </p>
-          </div>
-        </div>
-
-        <!-- Under the About card, not under Also try: the right column is the taller of the two,
-           so hanging this off the left one evens the heights. -->
-        <div class="about-footer g-card">
-          <h2 class="also-heading killer-font">{{ t('pages.about.missingToolHeading') }}</h2>
-          <p>
-            {{ t('pages.about.issuesPrefix') }}
-            <a href="https://github.com/SteveTheKiller/killer-tools-site/issues/new/choose" target="_blank" rel="noopener">{{ t('pages.about.issuesLinkText') }}</a>
-            {{ t('pages.about.issuesSuffix') }}
-          </p>
-        </div>
-
-      </div><!-- /.about-left -->
-
-      <div class="killer-apps">
-        <!-- Same cross-promo card as the app landing pages: "Also try..." in the
-             family card-title face, cards on a grained Grunge surface -->
-        <div class="g-card">
-          <h2 class="also-heading killer-font">{{ t('pages.about.alsoTryHeading') }}</h2>
-          <div class="app-cards">
-            <a class="app-card" href="https://killerscan.net" target="_blank" rel="noopener">
-              <img class="app-icon" src="/brand/ks-icon.png" alt="KillerScan" width="66" height="66">
-              <span class="app-body">
-                <img class="app-wm wm-dark" src="/brand/killerscan-wordmark-dark.png" alt="KillerScan">
-                <img class="app-wm wm-light" src="/brand/killerscan-wordmark-light.png" alt="KillerScan">
-                <span class="app-tag">{{ t('pages.about.tagKillerScan') }}</span>
-              </span>
-            </a>
-            <a class="app-card" href="https://killerpdf.net" target="_blank" rel="noopener">
-              <img class="app-icon" src="/brand/kp-icon.png" alt="KillerPDF" width="66" height="66">
-              <span class="app-body">
-                <img class="app-wm wm-dark" src="/brand/killerpdf-wordmark-dark.png" alt="KillerPDF">
-                <img class="app-wm wm-light" src="/brand/killerpdf-wordmark-light.png" alt="KillerPDF">
-                <span class="app-tag">{{ t('pages.about.tagKillerPdf') }}</span>
-              </span>
-            </a>
-            <a class="app-card" href="https://killershell.net" target="_blank" rel="noopener">
-              <img class="app-icon" src="/brand/ksh-icon.png" alt="KillerShell" width="66" height="66">
-              <span class="app-body">
-                <img class="app-wm wm-dark" src="/brand/killershell-wordmark-dark.png" alt="KillerShell">
-                <img class="app-wm wm-light" src="/brand/killershell-wordmark-light.png" alt="KillerShell">
-                <span class="app-tag">{{ t('pages.about.tagKillerShell') }}</span>
-              </span>
-            </a>
-            <a class="app-card" href="https://killernotes.net" target="_blank" rel="noopener">
-              <img class="app-icon" src="/brand/kn-icon.png" alt="KillerNotes" width="66" height="66">
-              <span class="app-body">
-                <img class="app-wm wm-dark" src="/brand/killernotes-wordmark-dark.png" alt="KillerNotes">
-                <img class="app-wm wm-light" src="/brand/killernotes-wordmark-light.png" alt="KillerNotes">
-                <span class="app-tag">{{ t('pages.about.tagKillerNotes') }}</span>
-              </span>
-            </a>
-            <a class="app-card" href="https://killendar.net" target="_blank" rel="noopener">
-              <img class="app-icon" src="/brand/kd-icon.png" alt="The Killendar" width="66" height="66">
-              <span class="app-body">
-                <img class="app-wm wm-dark" src="/brand/killendar-wordmark-dark.png" alt="The Killendar">
-                <img class="app-wm wm-light" src="/brand/killendar-wordmark-light.png" alt="The Killendar">
-                <span class="app-tag">{{ t('pages.about.tagKillendar') }}</span>
-              </span>
-            </a>
-            <a class="app-card" href="https://killerbench.net" target="_blank" rel="noopener">
-              <img class="app-icon" src="/brand/kb-icon.png" alt="KillerBench" width="66" height="66">
-              <span class="app-body">
-                <img class="app-wm wm-dark" src="/brand/killerbench-wordmark-dark.png" alt="KillerBench">
-                <img class="app-wm wm-light" src="/brand/killerbench-wordmark-light.png" alt="KillerBench">
-                <span class="app-tag">{{ t('pages.about.tagKillerBench') }}</span>
-              </span>
-            </a>
-            <a class="app-card" href="https://killershot.net" target="_blank" rel="noopener">
-              <img class="app-icon" src="/brand/kst-icon.png" alt="KillerShot" width="66" height="66">
-              <span class="app-body">
-                <img class="app-wm wm-dark" src="/brand/killershot-wordmark-dark.png" alt="KillerShot">
-                <img class="app-wm wm-light" src="/brand/killershot-wordmark-light.png" alt="KillerShot">
-                <span class="app-tag">{{ t('pages.about.tagKillerShot') }}</span>
-              </span>
-            </a>
-          </div>
-        </div>
-
+  <div class="about-shell">
+    <section class="about-card">
+      <img class="about-mark" src="/octagon-mark.png" alt="">
+      <div>
+        <span class="eyebrow">Practical tools from Octagon IT</span>
+        <h1>About Octagon Tools</h1>
+        <p>Octagon Tools is a free collection of browser-based utilities for developers, system administrators and IT support teams.</p>
+        <p>Most tools process data entirely in your browser. There is no account, advertising or analytics bundled into this deployment. Tools that perform public lookups make it clear when an external service is required.</p>
+        <p>The service is based on the open-source <a href="https://github.com/CorentinTh/it-tools" target="_blank" rel="noopener">IT-Tools</a> project and the <a href="https://github.com/SteveTheKiller/killer-tools-site" target="_blank" rel="noopener">Killer Tools</a> fork, adapted and branded for <a href="https://octagonit.au" target="_blank" rel="noopener">Octagon IT</a>.</p>
       </div>
+    </section>
 
-    </div>
-
-    <!-- Row 2: full-width links card -->
-    <div class="links-bar g-card">
-      <h2 class="also-heading killer-font">{{ t('pages.about.linksHeading') }}</h2>
-      <div class="links-row">
-        <div class="link-group">
-          <div class="link-label">{{ t('pages.about.linkLabelSite') }}</div>
-          <a href="https://killertools.net" target="_blank" rel="noopener">killertools.net</a>
-          <a href="https://thekiller.net" target="_blank" rel="noopener">thekiller.net</a>
-        </div>
-        <div class="link-divider" />
-        <div class="link-group">
-          <div class="link-label">{{ t('pages.about.linkLabelSource') }}</div>
-          <a href="https://github.com/SteveTheKiller" target="_blank" rel="noopener">GitHub: SteveTheKiller</a>
-          <a href="https://github.com/SteveTheKiller/killer-tools-site" target="_blank" rel="noopener">GitHub: killer-tools-site</a>
-        </div>
-        <div class="link-divider" />
-        <div class="link-group">
-          <div class="link-label">{{ t('pages.about.linkLabelIssues') }}</div>
-          <a href="https://github.com/SteveTheKiller/killer-tools-site/issues/new/choose" target="_blank" rel="noopener">{{ t('pages.about.reportBug') }}</a>
-          <a href="https://github.com/SteveTheKiller/killer-tools-site/issues/new/choose" target="_blank" rel="noopener">{{ t('pages.about.requestFeature') }}</a>
-        </div>
-        <div class="link-divider" />
-        <div class="link-group">
-          <div class="link-label">{{ t('pages.about.linkLabelSupport') }}</div>
-          <a href="https://www.buymeacoffee.com/StevetheKiller" target="_blank" rel="noopener">{{ t('pages.about.buyMeCoffee') }}</a>
-        </div>
-        <div class="link-divider" />
-        <div class="link-group">
-          <div class="link-label">{{ t('pages.about.linkLabelBuiltOn') }}</div>
-          <a href="https://vuejs.org" target="_blank" rel="noopener">Vue 3</a>
-          <a href="https://www.naiveui.com" target="_blank" rel="noopener">Naive UI</a>
-          <a href="https://vitejs.dev" target="_blank" rel="noopener">Vite</a>
-          <a href="https://github.com/CorentinTh/it-tools" target="_blank" rel="noopener" style="white-space: nowrap">{{ t('pages.about.itToolsFork') }}</a>
-        </div>
+    <section class="about-card about-secondary">
+      <div>
+        <h2>Need a hand?</h2>
+        <p>For a problem with the service, email <a href="mailto:hello@octagonit.au">hello@octagonit.au</a>. For help with your business IT, visit the <a href="https://octagonit.au" target="_blank" rel="noopener">Octagon IT website</a>.</p>
+        <p><a href="/privacy">Read the privacy policy</a> for details about local processing and external lookup services.</p>
       </div>
-    </div>
-
+    </section>
   </div>
 </template>
 
 <style scoped>
-.about-wrapper {
-  width: 100%;
-  font-family: monospace;
-  font-size: 13px;
-  display: flex;
-  flex-direction: column;
-  gap: 0;
-}
-
-/* Row 1 */
-.about-main {
+.about-shell {
+  width: min(920px, 100%);
+  margin: 0 auto;
+  padding: 32px 16px;
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 24px;
-  align-items: start;
-  padding-top: 12px;
+  gap: 22px;
 }
 
-@media (max-width: 1050px) {
-  .about-main { grid-template-columns: 1fr; }
+.about-card {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr);
+  gap: 28px;
+  padding: 32px;
+  background: var(--kt-panel);
+  border: 1px solid var(--kt-chrome-border);
+  border-radius: 14px;
+  box-shadow: 0 8px 26px rgba(23, 19, 68, 0.07);
 }
 
-/* ── Grunge (family) pieces: header faces + grained card surface ── */
-.killer-font {
-  font-family: var(--kt-font-card-title);
-  font-weight: normal;
-  letter-spacing: 0.5px;
+.about-secondary {
+  grid-template-columns: 1fr;
 }
 
-.site-title.killer-font {
-  font-family: var(--kt-font-page-title);
+.about-mark {
+  width: 96px;
+  height: 96px;
 }
 
-/* Family card recipe (kt-terminal language): near-black grained surface on
-   --kt-modal, chrome border; on hover a full accent border and the lift */
-.g-card {
-  position: relative;
-  overflow: hidden;
-  background: var(--kt-modal, #0a0a0a) var(--kt-grain-img, url('/grain-a12.png')) repeat;
-  background-size: 256px 256px;
-  border: 1px solid var(--kt-chrome-border, #1f1f1f);
-  border-radius: 6px;
-  padding: 18px 24px 22px;
-  transition: border-color 0.15s, box-shadow 0.12s, transform 0.12s;
-}
-
-.g-card:hover {
-  /* Family pop: same lift as the kt-terminal cards */
-  transform: translateY(-3px);
-  border-color: var(--kt-accent);
-  box-shadow: 0 10px 22px rgba(0, 0, 0, 0.28);
-}
-
-.also-heading {
-  font-size: 20px;
-  color: #e0e0e0;
-  margin: 0 0 14px 0;
-  text-shadow: 0 2px 5px rgba(0, 0, 0, 0.55), 0 1px 2px rgba(0, 0, 0, 0.5);
-}
-
-.terminal-body {
-  padding: 0;
-  line-height: 1.65;
-  color: rgba(255, 255, 255, 0.85);
-}
-
-.prompt-line {
-  display: flex;
-  align-items: baseline;
-  gap: 10px;
-  margin-bottom: 14px;
-}
-
-.site-icon {
-  width: 44px;
-  height: 44px;
-  object-fit: contain;
-  flex-shrink: 0;
-  align-self: center;
-}
-
-.site-title {
-  font-size: 22px;
-  font-weight: 700;
+.eyebrow {
+  display: block;
+  margin-bottom: 10px;
   color: var(--kt-accent);
-  margin: 0;
-  /* Family heading shadow: every theme except Light */
-  text-shadow: 0 2px 5px rgba(0, 0, 0, 0.55), 0 1px 2px rgba(0, 0, 0, 0.5);
-}
-
-p { margin: 0 0 10px 0; }
-p.last { margin-bottom: 0; }
-
-a { color: var(--kt-accent); text-decoration: none; transition: color 0.15s; }
-a:hover { color: var(--kt-accent-2); text-decoration: underline; }
-
-.section-heading {
-  font-size: 11px;
+  font-size: 0.78rem;
   font-weight: 700;
-  color: #999;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
-  letter-spacing: 1.5px;
-  margin: 0 0 10px 0;
-  display: flex;
-  align-items: center;
-  gap: 6px;
 }
 
-/* Killer apps column: landing-page style cross-promo cards (icon + wordmark + tagline) */
-.killer-apps { padding-top: 2px; }
-
-.app-cards { display: flex; flex-direction: column; gap: 10px; margin-top: 4px; }
-.app-card {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 10px 12px;
-  border-radius: 10px;
-  transition: background 0.15s;
-}
-.app-card:hover { background: color-mix(in srgb, var(--kt-accent) 10%, transparent); text-decoration: none; }
-/* Family icon rule: the icon is a little taller than the wordmark and tagline block it
-   sits beside, centered on it, with a gap of about a sixth of its height. */
-.app-icon { width: 66px; height: 66px; border-radius: 9px; flex-shrink: 0; }
-.app-body { display: flex; flex-direction: column; align-items: flex-start; gap: 7px; min-width: 0; }
-/* Family standard wordmark height (30px), dark/light swap follows the site theme */
-/* 37, not 30: the shared-window wordmarks (make-card-wordmarks.py) carry more vertical
-   padding than the old ink-cropped ones, so the height scales by the same 22/18 the cards use. */
-.app-wm { height: 37px; width: auto; display: block; max-width: 100%; object-fit: contain; object-position: left center; }
-.app-wm.wm-light { display: none; }
-html:not(.dark) .app-wm.wm-dark { display: none; }
-html:not(.dark) .app-wm.wm-light { display: block; }
-.app-tag { font-size: 12.5px; color: #999; }
-
-/* Row 2: links card (surface comes from .g-card) */
-.links-bar {
-  margin-top: 24px;
+h1,
+h2 {
+  margin: 0 0 14px;
+  color: var(--n-text-color);
+  font-family: 'Montserrat', sans-serif;
+  font-weight: 700;
 }
 
-.links-row {
-  display: flex;
-  flex-wrap: nowrap;
-  align-items: flex-start;
-  gap: 0;
+h1 {
+  font-size: clamp(1.8rem, 5vw, 2.8rem);
 }
 
-.link-group {
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-  padding: 0 28px 0 0;
-  min-width: 0;
+h2 {
+  font-size: 1.4rem;
 }
 
-.link-divider {
-  width: 1px;
-  flex-shrink: 0;
-  background: color-mix(in srgb, var(--kt-accent) 13%, transparent);
-  align-self: stretch;
-  margin: 0 28px 0 0;
+p {
+  margin: 0 0 14px;
+  color: var(--n-text-color-2);
+  font-size: 1rem;
+  line-height: 1.7;
 }
 
-.link-label {
-  font-size: 10px;
-  text-transform: uppercase;
-  letter-spacing: 1px;
-  color: #888;
-  margin-bottom: 2px;
-  white-space: nowrap;
+p:last-child {
+  margin-bottom: 0;
 }
 
-.link-group a { font-size: 12px; white-space: nowrap; }
+a {
+  color: var(--kt-accent);
+  font-weight: 600;
+}
 
-@media (max-width: 1050px) {
-  .links-row {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 16px;
+@media (max-width: 640px) {
+  .about-card {
+    grid-template-columns: 1fr;
+    padding: 24px;
   }
-  .link-divider { display: none; }
-  .link-group { padding: 0; }
+
+  .about-mark {
+    width: 72px;
+    height: 72px;
+  }
 }
-
-/* Row 3: footer card */
-.about-footer {
-  margin-top: 24px;
-}
-.about-footer p { margin: 0; }
-
-/* ── Light mode overrides ────────────────────────────────────────────────── */
-
-/* Light mode: the card surface adapts through the theme vars (--kt-modal,
-   --kt-grain-img, --kt-chrome-border), matching kt-terminal behavior */
-html:not(.dark) .g-card:hover {
-  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.14);
-}
-html:not(.dark) .also-heading { color: #1a1a1a; text-shadow: none; }
-html:not(.dark) .terminal-body  { color: rgba(0, 0, 0, 0.75); }
-html:not(.dark) .terminal-body a { color: var(--kt-accent); }
-html:not(.dark) .terminal-body a:hover { color: var(--kt-accent-2); }
-html:not(.dark) .site-title { color: var(--kt-accent); text-shadow: none; }
-
-/* Killer apps column */
-html:not(.dark) .section-heading { color: rgba(0, 0, 0, 0.45); }
-html:not(.dark) .app-tag  { color: rgba(0, 0, 0, 0.55); }
-html:not(.dark) .app-card:hover { background: color-mix(in srgb, var(--kt-accent) 10%, transparent); }
-
-/* Links card */
-html:not(.dark) .link-divider  { background: color-mix(in srgb, var(--kt-accent) 18%, transparent); }
-html:not(.dark) .link-label    { color: rgba(0, 0, 0, 0.42); }
-html:not(.dark) a              { color: var(--kt-accent); }
-html:not(.dark) a:hover        { color: var(--kt-accent-2); }
-html:not(.dark) .link-group a  { color: var(--kt-accent); }
-html:not(.dark) .link-group a:hover { color: var(--kt-accent-2); }
 </style>

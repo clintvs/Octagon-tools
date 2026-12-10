@@ -15,7 +15,7 @@ const { t } = useI18n();
 
 const homeTitle = computed(() => t('metadata.homeTitle'));
 const homeDescription = computed(() => t('metadata.homeDescription'));
-const homeUrl = 'https://killertools.net/';
+const homeUrl = 'https://tools.octagonit.au/';
 useHead({
   title: homeTitle,
   link: [
@@ -36,12 +36,12 @@ useHead({
       textContent: computed(() => JSON.stringify({
         '@context': 'https://schema.org',
         '@type': 'WebSite',
-        'name': 'Killer Tools',
+        'name': 'Octagon Tools',
         'url': homeUrl,
         'description': homeDescription.value,
         'publisher': {
           '@type': 'Organization',
-          'name': 'Killer Tools',
+          'name': 'Octagon IT',
           'url': homeUrl,
         },
       })),
@@ -92,11 +92,11 @@ const sortedTools = computed(() => {
         <ColoredCard v-if="config.showBanner" :title="$t('home.follow.title')" :icon="IconHeart">
           {{ $t('home.follow.p1') }}
           <a
-            href="https://github.com/SteveTheKiller"
+            href="https://octagonit.au"
             rel="noopener"
             target="_blank"
             :aria-label="$t('home.follow.githubRepository')"
-          >GitHub</a>.
+          >Octagon IT</a>.
           {{ $t('home.follow.thankYou') }}
           <n-icon :component="IconHeart" />
         </ColoredCard>
@@ -186,6 +186,11 @@ const sortedTools = computed(() => {
   letter-spacing: 0.5px;
   color: rgba(255, 255, 255, 0.94);
   text-shadow: 0 2px 5px rgba(0, 0, 0, 0.55), 0 1px 2px rgba(0, 0, 0, 0.5);
+}
+
+html:not(.dark) .home-newest {
+  color: #171344;
+  text-shadow: none;
 }
 
 /* "All the tools": with air above the row (it follows the Newest strip) and a touch below */

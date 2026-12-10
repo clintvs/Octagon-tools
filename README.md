@@ -1,125 +1,69 @@
 <p align="center">
-  <a href="https://killertools.net"><img src="./public/wordmark.png" alt="killer-tools" width="640"></a>
+  <a href="https://tools.octagonit.au"><img src="./public/wordmark.png" alt="Octagon Tools" width="640"></a>
 </p>
 
-Field techs don't have time for bloat. Every tool here exists because I needed it on the job and couldn't find something that just worked without an account, an install, or telemetry.
+# Octagon Tools
 
-I built this as a field tech for a large MSP, handling networking, sysadmin work, and endpoint support. KillerTools started as a fork of the excellent [IT-Tools](https://github.com/CorentinTh/it-tools) project by [Corentin Thomasset](https://github.com/CorentinTh) and grew into something built for the kind of work I actually do. I built it to look up Group Policy settings mid-ticket, scan a client's subnet, and pull port references without leaving the browser. The [Killer Scripts](https://github.com/SteveTheKiller/killer-scripts) library covers the jobs that come up every ticket cycle. Every script runs in PS 5.1, PS 7, and Kaseya LiveConnect with no dependencies.
+A free collection of practical browser-based tools for developers, system administrators and IT support teams, branded and maintained for [Octagon IT](https://octagonit.au).
 
-Everything runs in your browser. Nothing is tracked. No account is required, ever.
+Most tools run entirely in the browser. There is no account, advertising or analytics in this deployment. Lookup tools clearly make any request required to return results from an external public service.
 
-Built and maintained by [Steve the Killer](https://theKiller.net).
+This project is based on [IT-Tools](https://github.com/CorentinTh/it-tools) by Corentin Thomasset and the [Killer Tools](https://github.com/SteveTheKiller/killer-tools-site) fork by Steve Riley. Both source projects remain credited and the project retains the GPLv3 licence.
 
-Use KillerTools from an AI agent with [KillerTools MCP](https://killertools.net/mcp).
+## Notable tools
 
----
-
-## Notable Tools
-
-A sampling of what's built into the site beyond the standard IT-Tools toolkit.
-
-| Tool | Description |
-|------|-------------|
-| **Exchange NDR Lookup** | Look up Exchange and M365 bounce codes with plain-language cause and fix guidance |
-| **Group Policy Reference** | Search common Windows GPO settings by name, path, registry key, or description |
-| **Windows Error Code Lookup** | Hex or decimal lookup covering system errors, BSODs, WMI, RPC, and MSI errors |
-| **Windows Event Lookup** | Event IDs with descriptions, severity levels, and common causes |
-| **Domain Lookup** | WHOIS registration details and email DNS checks (MX, SPF, DKIM, DMARC) for any domain in a single view |
-| **Email Header Parser** | Paste raw headers to trace the delivery hop chain and view auth results |
-| **CVE Lookup** | Live search against the NIST NVD by ID or keyword |
-| **Port & Protocol Reference** | Common ports and protocols with security notes and dangerous port flags |
-| **M365 License SKU Decoder** | Convert Microsoft 365 license SKU strings and GUIDs to readable product names |
-| **PowerShell Builder** | Pick a cmdlet, fill in parameters, and copy the finished command |
-| **Killer Scripts** | PowerShell scripts for Windows administration and MSP field work |
-
----
-
-## Killer Apps
-
-Standalone executables for field work. No installer, no runtime, no dependencies.
-
-| App | Description |
-|-----|-------------|
-| [KillerScan](https://KillerScan.net) | Fast network scanner. ARP and ping discovery, port probing, vendor lookup, and automatic device classification. |
-| [KillerPDF](https://KillerPDF.net) | Portable PDF editor. View, annotate, OCR, merge, split, flatten, sign, and open password-protected files. |
-| [KillerShell](https://KillerShell.net) | Free shell for power users. A file browser, a terminal and a text editor in one window, one tab strip and one set of keys. |
-| [KillerNotes](https://KillerNotes.net) | Encrypted notepad for techs. Rich notes with inline images and tables, instant full-text search, tags and nested groups, and optional password protection for the whole database. |
-| [The Killendar](https://Killendar.net) | Encrypted desktop calendar. Month, week, day and agenda views, colour categories, iCalendar import and export, and appointments that stay in one file on your own machine. |
-
----
+- Exchange NDR and Windows error/event lookups
+- Group Policy and port reference tools
+- Domain, DNS and email-header inspection
+- Microsoft 365 licence SKU decoding
+- PowerShell command building
+- JSON, YAML, TOML, Base64, QR, hashing and conversion utilities
 
 ## Development
 
-### Requirements
+Requirements:
 
-- [Node.js](https://nodejs.org/) 18+
-- [pnpm](https://pnpm.io/)
-
-### Setup
+- [Node.js](https://nodejs.org/) 22
+- [pnpm](https://pnpm.io/) 10
 
 ```sh
 pnpm install
-```
-
-### Dev server
-
-```sh
 pnpm dev
-```
-
-### Build for production
-
-```sh
 pnpm build
-```
-
-### Tests
-
-```sh
 pnpm test
-```
-
-### Lint
-
-```sh
 pnpm lint
 ```
 
-### Create a new tool
+Create a new tool with:
 
 ```sh
 pnpm run script:create:tool my-tool-name
 ```
 
-This generates the boilerplate in `src/tools/` and adds the import to `src/tools/index.ts`. Add the tool to the appropriate category and build it out from there.
+## Hosting on tools.octagonit.au
 
-### Recommended VS Code extensions
+The included GitHub Actions workflow builds and deploys the site to GitHub Pages. The checked-in `CNAME` files reserve `tools.octagonit.au`.
 
-- [Volar](https://marketplace.visualstudio.com/items?itemName=Vue.volar) (disable Vetur)
-- [TypeScript Vue Plugin (Volar)](https://marketplace.visualstudio.com/items?itemName=Vue.vscode-typescript-vue-plugin)
-- [ESLint](https://marketplace.visualstudio.com/items?itemName=dbaeumer.vscode-eslint)
+1. Create or fork an Octagon-owned GitHub repository and push this directory to its `main` branch.
+2. In repository settings, open **Pages**, select **GitHub Actions** as the source and set the custom domain to `tools.octagonit.au`.
+3. In the DNS zone for `octagonit.au`, create `CNAME tools` pointing to `<github-account>.github.io`.
+4. After DNS verification succeeds, enable **Enforce HTTPS** in Pages.
 
-Recommended workspace settings:
+If an organisation owns the repository, use that organisation's GitHub Pages hostname as the CNAME target. If Cloudflare manages DNS, use DNS-only mode initially, then enable proxying after Pages has issued the certificate and the custom domain is healthy.
 
-```json
-{
-  "editor.formatOnSave": false,
-  "editor.codeActionsOnSave": {
-    "source.fixAll.eslint": true
-  }
-}
-```
+Cloudflare Pages, Azure Static Web Apps and Vercel can also serve the static build with:
 
----
+- Build command: `pnpm build`
+- Output directory: `dist`
+- Node version: 22
+- SPA fallback: `index.html`
+
+GitHub Pages is the simplest low-maintenance option because DNS and HTTPS are the main infrastructure concerns.
 
 ## Contributing
 
-Open a feature request or bug report in the [issues section](https://github.com/SteveTheKiller/killer-tools-site/issues/new/choose). I read them.
-
-If this saves you time on the job, [buying me a coffee](https://www.buymeacoffee.com/StevetheKiller) is appreciated but never expected.
-
----
+Keep changes in the Octagon-owned fork, preserve the upstream GPLv3 notices and attribution, and run the production build before deployment.
 
 ## License
 
-This project is under the [GNU GPLv3](LICENSE).
+This project is licensed under [GNU GPLv3](LICENSE).

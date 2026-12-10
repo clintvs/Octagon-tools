@@ -6,7 +6,7 @@ test.describe('Tool - Password generator', () => {
   });
 
   test('Has title', async ({ page }) => {
-    await expect(page).toHaveTitle('Password generator - Killer Tools');
+    await expect(page).toHaveTitle('Password generator - Octagon Tools');
   });
 
   test('New password on refresh', async ({ page }) => {

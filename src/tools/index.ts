@@ -39,15 +39,8 @@ import { tool as jsonToCsv } from './json-to-csv';
 import { tool as jsonViewer } from './json-viewer';
 import { tool as jwtParser } from './jwt-parser';
 import { tool as keycodeInfo } from './keycode-info';
-import { tool as killendar } from './killendar';
-import { tool as killerBench } from './killer-bench';
 import { tool as killerModules } from './killer-modules';
-import { tool as killerNotes } from './killer-notes';
-import { tool as killerPdf } from './killer-pdf';
-import { tool as killerScan } from './killer-scan';
 import { tool as killerScripts } from './killer-scripts';
-import { tool as killerShell } from './killer-shell';
-import { tool as killerShot } from './killer-shot';
 import { tool as loremIpsumGenerator } from './lorem-ipsum-generator';
 import { tool as m365SkuDecoder } from './m365-sku-decoder';
 import { tool as macAddressLookup } from './mac-address-lookup';
@@ -90,20 +83,6 @@ import { tool as yamlConverter } from './yaml-converter';
 import { tool as yamlViewer } from './yaml-viewer';
 
 export const toolsByCategory: ToolCategory[] = [
-  {
-    // Desktop apps, grouped at the top of the sidebar rather than
-    // scattered through Windows/Network.
-    name: 'Killer Apps',
-    components: [
-      killerPdf,
-      killerShell,
-      killerNotes,
-      killendar,
-      killerScan,
-      killerBench,
-      killerShot,
-    ],
-  },
   {
     name: 'Windows',
     components: [

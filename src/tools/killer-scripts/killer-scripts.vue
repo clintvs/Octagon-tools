@@ -8,6 +8,40 @@ const error = ref(false);
 const copied = ref<string | null>(null);
 
 const RAW_BASE = 'https://raw.githubusercontent.com/SteveTheKiller/killer-scripts/main/';
+const CIAOPS_BASE = 'https://github.com/directorcia/Office365/blob/master/';
+
+const ciaopsPicks = computed(() => [
+  {
+    key: 'graph-signins-get',
+    href: `${CIAOPS_BASE}graph-signins-get.ps1`,
+    name: t('tools.killer-scripts.ui.ciaopsPicks.items.graphSignins.name'),
+    description: t('tools.killer-scripts.ui.ciaopsPicks.items.graphSignins.description'),
+  },
+  {
+    key: 'graph-globaladmins-get',
+    href: `${CIAOPS_BASE}graph-globaladmins-get.ps1`,
+    name: t('tools.killer-scripts.ui.ciaopsPicks.items.graphGlobalAdmins.name'),
+    description: t('tools.killer-scripts.ui.ciaopsPicks.items.graphGlobalAdmins.description'),
+  },
+  {
+    key: 'o365-msgtrace',
+    href: `${CIAOPS_BASE}o365-msgtrace.ps1`,
+    name: t('tools.killer-scripts.ui.ciaopsPicks.items.o365MsgTrace.name'),
+    description: t('tools.killer-scripts.ui.ciaopsPicks.items.o365MsgTrace.description'),
+  },
+  {
+    key: 'o365-mx-check',
+    href: `${CIAOPS_BASE}o365-mx-check.ps1`,
+    name: t('tools.killer-scripts.ui.ciaopsPicks.items.o365MxCheck.name'),
+    description: t('tools.killer-scripts.ui.ciaopsPicks.items.o365MxCheck.description'),
+  },
+  {
+    key: 'mggraph-sscore-get',
+    href: `${CIAOPS_BASE}mggraph-sscore-get.ps1`,
+    name: t('tools.killer-scripts.ui.ciaopsPicks.items.mggraphSscoreGet.name'),
+    description: t('tools.killer-scripts.ui.ciaopsPicks.items.mggraphSscoreGet.description'),
+  },
+]);
 
 async function loadScripts() {
   loading.value = true;
@@ -128,6 +162,39 @@ onBeforeUnmount(() => fitObserver?.disconnect());
           {{ t('tools.killer-scripts.ui.license') }}
         </div>
       </Teleport>
+      <section class="ks-ciaops kt-panel mb-8">
+        <div class="ks-ciaops-head">
+          <div>
+            <h2 class="ks-ciaops-title">
+              {{ t('tools.killer-scripts.ui.ciaopsPicks.title') }}
+            </h2>
+            <p class="ks-ciaops-subtitle">
+              {{ t('tools.killer-scripts.ui.ciaopsPicks.subtitle') }}
+            </p>
+          </div>
+          <a
+            class="ks-ciaops-link"
+            href="https://github.com/directorcia/Office365"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            {{ t('tools.killer-scripts.ui.ciaopsPicks.openRepo') }}
+          </a>
+        </div>
+        <div class="ks-ciaops-grid">
+          <a
+            v-for="pick in ciaopsPicks"
+            :key="pick.key"
+            class="ks-ciaops-item"
+            :href="pick.href"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <div class="ks-ciaops-item-name">{{ pick.name }}</div>
+            <div class="ks-ciaops-item-desc">{{ pick.description }}</div>
+          </a>
+        </div>
+      </section>
       <div
         ref="gridEl"
         class="grid gap-8px"
@@ -187,6 +254,81 @@ onBeforeUnmount(() => fitObserver?.disconnect());
 .ks-info-cmd { color: var(--kt-accent); }
 .ks-info-dl  { color: rgba(255, 255, 255, 0.5); }
 
+.ks-ciaops {
+  margin-bottom: 16px;
+  padding: 14px;
+}
+
+.ks-ciaops-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+}
+
+.ks-ciaops-title {
+  margin: 0;
+  font-size: 0.95rem;
+  font-family: var(--kt-font-killer);
+  color: var(--kt-heading, var(--kt-accent));
+}
+
+.ks-ciaops-subtitle {
+  margin: 4px 0 0;
+  font-size: 0.78rem;
+  color: rgba(255, 255, 255, 0.62);
+}
+
+.ks-ciaops-link {
+  border: 1px solid rgba(var(--kt-outline-btn-rgb, var(--kt-accent-rgb)), 0.5);
+  border-radius: 4px;
+  padding: 6px 10px 4px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--kt-outline-btn, var(--kt-accent));
+  text-decoration: none;
+  font-family: var(--kt-font-menu);
+}
+
+.ks-ciaops-link:hover {
+  background: rgba(var(--kt-outline-btn-rgb, var(--kt-accent-rgb)), 0.12);
+}
+
+.ks-ciaops-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 8px;
+}
+
+.ks-ciaops-item {
+  border: 1px solid rgba(var(--kt-accent-rgb), 0.25);
+  border-radius: 6px;
+  padding: 10px;
+  text-decoration: none;
+  background: rgba(var(--kt-accent-rgb), 0.06);
+}
+
+.ks-ciaops-item:hover {
+  border-color: rgba(var(--kt-accent-rgb), 0.45);
+  background: rgba(var(--kt-accent-rgb), 0.1);
+}
+
+.ks-ciaops-item-name {
+  color: var(--kt-heading, var(--kt-accent));
+  font-size: 0.8rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.ks-ciaops-item-desc {
+  margin-top: 4px;
+  color: rgba(255, 255, 255, 0.6);
+  font-size: 0.72rem;
+  line-height: 1.4;
+}
+
 html:not(.dark) .ks-info {
   background: rgba(var(--kt-accent-rgb), 0.08);
   border-color: rgba(var(--kt-accent-rgb), 0.35);
@@ -195,6 +337,8 @@ html:not(.dark) .ks-info {
 
 html:not(.dark) .ks-info-cmd { color: var(--kt-accent); }
 html:not(.dark) .ks-info-dl  { color: rgba(0, 0, 0, 0.55); }
+html:not(.dark) .ks-ciaops-subtitle { color: rgba(0, 0, 0, 0.62); }
+html:not(.dark) .ks-ciaops-item-desc { color: rgba(0, 0, 0, 0.66); }
 
 .ks-card {
   display: flex;

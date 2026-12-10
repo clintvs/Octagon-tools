@@ -57,11 +57,10 @@ export default defineConfig({
     markdown({}),
     svgLoader(),
     sitemap({
-      hostname: 'https://killertools.net',
+      hostname: 'https://tools.octagonit.au',
       dynamicRoutes: [
         '/about',
-        '/android',
-        '/mcp',
+        '/privacy',
         '/ascii-word-art',
         '/base64-file-converter',
         '/base64-string-converter',
@@ -148,14 +147,15 @@ export default defineConfig({
         globIgnores: ['**/*.wasm', '**/ort-*'],
       },
       manifest: {
-        name: 'Killer Tools',
-        description: 'A collection of handy tools for developers and IT pros.',
+        name: 'Octagon Tools',
+        short_name: 'Octagon Tools',
+        description: "Octagon IT's collection of browser-based tools for developers and IT professionals.",
         display: 'standalone',
-        lang: 'en-US',
+        lang: 'en-AU',
         start_url: `${baseUrl}?utm_source=pwa&utm_medium=pwa`,
         orientation: 'any',
-        theme_color: '#0B1523',
-        background_color: '#0B1523',
+        theme_color: '#171344',
+        background_color: '#ffffff',
         icons: [
           {
             src: '/favicon-16x16.png',

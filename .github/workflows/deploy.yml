@@ -1,4 +1,4 @@
-name: Deploy killer-tools to GitHub Pages
+name: Deploy Octagon Tools to GitHub Pages
 
 on:
   push:

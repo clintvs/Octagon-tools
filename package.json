@@ -1,15 +1,11 @@
 {
-  "name": "killer-tools",
+  "name": "octagon-tools",
   "type": "module",
   "version": "2024.10.22-7ca5933",
   "packageManager": "pnpm@10.33.2",
-  "description": "Collection of handy online tools for developers and IT pros, with great UX.",
-  "author": "Steve the Killer <steve@thekiller.net> (https://thekiller.net)",
+  "description": "Octagon IT's collection of browser-based tools for developers and IT professionals.",
+  "author": "Octagon IT <hello@octagonit.au> (https://octagonit.au)",
   "license": "GNU GPLv3",
-  "repository": {
-    "type": "git",
-    "url": "https://github.com/SteveTheKiller/killer-tools-site"
-  },
   "keywords": [
     "productivity",
     "converter",

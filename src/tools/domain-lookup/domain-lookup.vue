@@ -4,6 +4,7 @@ import { AlertTriangle, Check, Copy, Loader, X } from '@vicons/tabler';
 const { t } = useI18n();
 
 const domain = ref('');
+const currentDomain = ref('');
 const loading = ref(false);
 
 // ---- Helpers ----
@@ -217,8 +218,14 @@ const registrationRows = computed(() => {
   return [
     { label: t('tools.domain-lookup.ui.registrar'), value: getRegistrar(whoisResult.value.entities) },
     { label: t('tools.domain-lookup.ui.registrarIanaId'), value: getRegistrarIanaId(whoisResult.value.entities) },
-    { label: t('tools.domain-lookup.ui.created'), value: formatDate(getEvent(whoisResult.value.events, 'registration')) },
-    { label: t('tools.domain-lookup.ui.updated'), value: formatDate(getEvent(whoisResult.value.events, 'last changed')) },
+    {
+      label: t('tools.domain-lookup.ui.created'),
+      value: formatDate(getEvent(whoisResult.value.events, 'registration')),
+    },
+    {
+      label: t('tools.domain-lookup.ui.updated'),
+      value: formatDate(getEvent(whoisResult.value.events, 'last changed')),
+    },
     { label: t('tools.domain-lookup.ui.expires'), value: formatDate(getEvent(whoisResult.value.events, 'expiration')) },
   ].filter(r => r.value);
 });
@@ -257,6 +264,26 @@ interface DnsResult {
   raw?: string
 }
 
+interface DnsAnswer {
+  value: string
+  ttl: number
+}
+
+interface LiveDnsResult {
+  type: 'A' | 'AAAA' | 'CNAME' | 'NS' | 'CAA'
+  answers: DnsAnswer[]
+  loading: boolean
+  error: boolean
+}
+
+const liveDnsResults = ref<LiveDnsResult[]>([
+  { type: 'A', answers: [], loading: false, error: false },
+  { type: 'AAAA', answers: [], loading: false, error: false },
+  { type: 'CNAME', answers: [], loading: false, error: false },
+  { type: 'NS', answers: [], loading: false, error: false },
+  { type: 'CAA', answers: [], loading: false, error: false },
+]);
+
 const emailChecked = ref(false);
 const emailResults = ref<{ mx: DnsResult, spf: DnsResult, dkim: DnsResult, dmarc: DnsResult }>({
   mx: { status: 'loading', value: [] },
@@ -265,16 +292,47 @@ const emailResults = ref<{ mx: DnsResult, spf: DnsResult, dkim: DnsResult, dmarc
   dmarc: { status: 'loading', value: [] },
 });
 
-async function dnsQuery(name: string, type: string): Promise<string[]> {
-  const res = await fetch(
-    `https://cloudflare-dns.com/dns-query?name=${encodeURIComponent(name)}&type=${type}`,
-    { headers: { Accept: 'application/dns-json' } },
-  );
+async function dnsQueryDetailed(name: string, type: string): Promise<DnsAnswer[]> {
+  const res = await fetch(`https://cloudflare-dns.com/dns-query?name=${encodeURIComponent(name)}&type=${type}`, {
+    headers: { Accept: 'application/dns-json' },
+  });
+  if (!res.ok) {
+    throw new Error(`DNS lookup returned HTTP ${res.status}`);
+  }
   const data = await res.json();
   if (!data.Answer) {
     return [];
   }
-  return data.Answer.map((a: { data: string }) => a.data.replace(/"/g, '').trim());
+  return data.Answer.map((a: { data: string, TTL?: number }) => ({
+    value: a.data.replace(/"/g, '').trim(),
+    ttl: a.TTL ?? 0,
+  }));
+}
+
+async function dnsQuery(name: string, type: string): Promise<string[]> {
+  return (await dnsQueryDetailed(name, type)).map(answer => answer.value);
+}
+
+async function checkLiveDns(d: string) {
+  liveDnsResults.value = liveDnsResults.value.map(result => ({
+    ...result,
+    answers: [],
+    loading: true,
+    error: false,
+  }));
+  await Promise.all(
+    liveDnsResults.value.map(async (result) => {
+      try {
+        result.answers = await dnsQueryDetailed(d, result.type);
+      }
+      catch {
+        result.error = true;
+      }
+      finally {
+        result.loading = false;
+      }
+    }),
+  );
 }
 
 async function checkMx(d: string) {
@@ -289,7 +347,11 @@ async function checkMx(d: string) {
         const pb = Number.parseInt(b.split(' ')[0]);
         return pa - pb;
       });
-      emailResults.value.mx = { status: 'pass', value: sorted };
+      const isNullMx = sorted.length === 1 && /^0\s+\.$/.test(sorted[0]);
+      emailResults.value.mx = {
+        status: 'pass',
+        value: isNullMx ? [`0 . — ${t('tools.domain-lookup.ui.nullMx')}`] : sorted,
+      };
     }
   }
   catch {
@@ -312,6 +374,13 @@ async function checkSpf(d: string) {
     if (spf.includes('?all')) {
       issues.push(t('tools.domain-lookup.ui.spfNeutralAll'));
     }
+    if (spf.includes('~all')) {
+      issues.push(t('tools.domain-lookup.ui.spfSoftFailAll'));
+    }
+    const lookupTerms = spf.match(/\b(?:include:|a(?=:|\s|$)|mx(?=:|\s|$)|ptr(?:\b|:)|exists:|redirect=)/gi) ?? [];
+    if (lookupTerms.length > 10) {
+      issues.push(t('tools.domain-lookup.ui.spfLookupLimit', { count: lookupTerms.length }));
+    }
     emailResults.value.spf = { status: issues.length > 0 ? 'warn' : 'pass', value: issues, raw: spf };
   }
   catch {
@@ -323,13 +392,15 @@ async function checkDkim(d: string) {
   const selectors = ['selector1', 'selector2', 'google', 'default', 'k1', 'mail', 'dkim', 'smtp', 'email'];
   try {
     const found: string[] = [];
-    await Promise.all(selectors.map(async (sel) => {
-      const records = await dnsQuery(`${sel}._domainkey.${d}`, 'TXT');
-      const dkim = records.find(r => r.includes('v=DKIM1') || r.includes('k=rsa') || r.includes('p='));
-      if (dkim) {
-        found.push(`${sel}: ${dkim}`);
-      }
-    }));
+    await Promise.all(
+      selectors.map(async (sel) => {
+        const records = await dnsQuery(`${sel}._domainkey.${d}`, 'TXT');
+        const dkim = records.find(r => r.includes('v=DKIM1') || r.includes('k=rsa') || r.includes('p='));
+        if (dkim) {
+          found.push(`${sel}: ${dkim}`);
+        }
+      }),
+    );
     if (found.length === 0) {
       emailResults.value.dkim = {
         status: 'warn',
@@ -360,16 +431,26 @@ async function checkDmarc(d: string) {
     }
     const issues: string[] = [];
     const dmarcTags = Object.fromEntries(
-      dmarc.split(';').map(t => t.trim()).filter(Boolean).map((t) => {
-        const eq = t.indexOf('=');
-        return [t.slice(0, eq).trim(), t.slice(eq + 1).trim()];
-      }),
+      dmarc
+        .split(';')
+        .map(t => t.trim())
+        .filter(Boolean)
+        .map((t) => {
+          const eq = t.indexOf('=');
+          return [t.slice(0, eq).trim(), t.slice(eq + 1).trim()];
+        }),
     );
     if (dmarcTags.p === 'none') {
       issues.push(t('tools.domain-lookup.ui.dmarcPNone'));
     }
     if (!dmarc.includes('rua=')) {
       issues.push(t('tools.domain-lookup.ui.dmarcNoRua'));
+    }
+    if (!dmarcTags.sp || dmarcTags.sp === 'none') {
+      issues.push(t('tools.domain-lookup.ui.dmarcNoSubdomainPolicy'));
+    }
+    if (records.length > 1) {
+      issues.push(t('tools.domain-lookup.ui.dmarcMultipleRecords'));
     }
     emailResults.value.dmarc = { status: issues.length > 0 ? 'warn' : 'pass', value: issues, raw: dmarc };
   }
@@ -447,6 +528,9 @@ async function runLookup() {
     return;
   }
 
+  currentDomain.value = d;
+  domain.value = d;
+  window.history.replaceState(null, '', `${window.location.pathname}?domain=${encodeURIComponent(d)}`);
   loading.value = true;
   whoisLoading.value = true;
   whoisError.value = '';
@@ -459,68 +543,123 @@ async function runLookup() {
     dmarc: { status: 'loading', value: [] },
   };
 
-  await Promise.allSettled([runWhois(d), runEmailChecks(d)]);
+  await Promise.allSettled([runWhois(d), checkLiveDns(d), runEmailChecks(d)]);
   loading.value = false;
 }
+
+const resultsAvailable = computed(() => !loading.value && (whoisResult.value || emailChecked.value));
+
+const reportData = computed(() => ({
+  domain: currentDomain.value,
+  generatedAt: new Date().toISOString(),
+  registration: {
+    registrar: getRegistrar(whoisResult.value?.entities),
+    created: getEvent(whoisResult.value?.events, 'registration'),
+    updated: getEvent(whoisResult.value?.events, 'last changed'),
+    expires: getEvent(whoisResult.value?.events, 'expiration'),
+    statuses: whoisResult.value?.status ?? [],
+    nameservers: (whoisResult.value?.nameservers ?? []).map((ns: { ldhName: string }) => ns.ldhName),
+    dnssec: dnssec.value,
+  },
+  dns: Object.fromEntries(liveDnsResults.value.map(result => [result.type, result.answers])),
+  email: emailResults.value,
+}));
+
+async function copyReport() {
+  await copyValue(JSON.stringify(reportData.value, null, 2));
+}
+
+function downloadReport() {
+  const blob = new Blob([JSON.stringify(reportData.value, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = `${currentDomain.value || 'domain'}-diagnostics.json`;
+  link.click();
+  URL.revokeObjectURL(url);
+}
+
+onMounted(() => {
+  const sharedDomain = new URLSearchParams(window.location.search).get('domain');
+  if (sharedDomain) {
+    domain.value = sharedDomain;
+    void runLookup();
+  }
+});
 </script>
 
 <template>
-  <div style="flex: 1 1 900px; max-width: 1400px; margin-top: 0;">
+  <div style="flex: 1 1 900px; max-width: 1400px; margin-top: 0">
     <!-- Shared domain input -->
     <div mb-6 flex gap-3>
       <c-input-text
         v-model:value="domain"
         :placeholder="t('tools.domain-lookup.ui.domainPlaceholder')"
-        style="flex: 1;"
+        style="flex: 1"
         raw-text
         autofocus
         @keyup.enter="runLookup"
       />
-      <button
-        type="button"
-        class="dl-lookup-btn"
-        :disabled="loading || !domain.trim()"
-        @click="runLookup"
-      >
+      <button type="button" class="dl-lookup-btn" :disabled="loading || !domain.trim()" @click="runLookup">
         {{ loading ? t('tools.domain-lookup.ui.searching') : t('tools.domain-lookup.ui.search') }}
       </button>
     </div>
 
     <!-- Alerts -->
-    <div v-if="whoisError" class="kt-alert kt-alert-error" style="margin-bottom: 16px;">
+    <div v-if="whoisError" class="kt-alert kt-alert-error" style="margin-bottom: 16px">
       {{ whoisError }}
     </div>
-    <div v-if="emailChecked && overallEmailStatus === 'fail'" class="kt-alert kt-alert-error" style="margin-bottom: 16px;">
+    <div
+      v-if="emailChecked && overallEmailStatus === 'fail'"
+      class="kt-alert kt-alert-error"
+      style="margin-bottom: 16px"
+    >
       {{ overallEmailMessage.fail }}
     </div>
     <div
       v-if="whoisResult && expiryAlertType"
       class="kt-alert"
       :class="`kt-alert-${expiryAlertType}`"
-      style="margin-bottom: 16px;"
+      style="margin-bottom: 16px"
     >
       {{ expiryAlertMessage }}
+    </div>
+
+    <div v-if="resultsAvailable" class="dl-results-bar">
+      <div>
+        <strong>{{ t('tools.domain-lookup.ui.reportTitle') }}</strong>
+        <span>{{ currentDomain }}</span>
+      </div>
+      <div class="dl-results-actions">
+        <button type="button" class="dl-secondary-btn" @click="copyReport">
+          <n-icon size="15" :component="Copy" />
+          {{ t('tools.domain-lookup.ui.copyReport') }}
+        </button>
+        <button type="button" class="dl-secondary-btn" @click="downloadReport">
+          {{ t('tools.domain-lookup.ui.downloadJson') }}
+        </button>
+      </div>
     </div>
 
     <!-- Loading skeleton -->
     <template v-if="whoisLoading">
       <div class="grid grid-cols-1 gap-16px lg:grid-cols-2">
-        <div class="grid grid-cols-1 gap-16px" style="align-content: start;">
+        <div class="grid grid-cols-1 gap-16px" style="align-content: start">
           <c-card>
-            <div class="skeleton-line" style="width: 40%; height: 22px; margin-bottom: 16px;" />
+            <div class="skeleton-line" style="width: 40%; height: 22px; margin-bottom: 16px" />
             <div class="grid grid-cols-1 gap-8px">
-              <div v-for="i in 5" :key="i" class="rounded p-2" style="background: rgba(255,255,255,0.05)">
-                <div class="skeleton-line" style="width: 30%; height: 10px; margin-bottom: 6px;" />
-                <div class="skeleton-line" :style="`width: ${55 + (i * 7) % 30}%; height: 12px;`" />
+              <div v-for="i in 5" :key="i" class="rounded p-2" style="background: rgba(255, 255, 255, 0.05)">
+                <div class="skeleton-line" style="width: 30%; height: 10px; margin-bottom: 6px" />
+                <div class="skeleton-line" :style="`width: ${55 + ((i * 7) % 30)}%; height: 12px;`" />
               </div>
             </div>
           </c-card>
         </div>
-        <div class="grid grid-cols-1 gap-16px" style="align-content: start;">
+        <div class="grid grid-cols-1 gap-16px" style="align-content: start">
           <c-card v-for="i in 4" :key="i">
-            <div class="skeleton-line" style="width: 35%; height: 18px; margin-bottom: 16px;" />
-            <div v-for="j in 2" :key="j" class="mb-1 rounded p-2" style="background: rgba(255,255,255,0.05)">
-              <div class="skeleton-line" :style="`width: ${50 + (j * 11) % 35}%; height: 12px;`" />
+            <div class="skeleton-line" style="width: 35%; height: 18px; margin-bottom: 16px" />
+            <div v-for="j in 2" :key="j" class="mb-1 rounded p-2" style="background: rgba(255, 255, 255, 0.05)">
+              <div class="skeleton-line" :style="`width: ${50 + ((j * 11) % 35)}%; height: 12px;`" />
             </div>
           </c-card>
         </div>
@@ -532,7 +671,7 @@ async function runLookup() {
     <!-- ============================================================= -->
     <div v-if="!loading && (whoisResult || emailChecked)" class="grid grid-cols-1 gap-12px lg:grid-cols-2">
       <!-- LEFT: WHOIS -->
-      <div v-if="whoisResult" class="grid grid-cols-1 gap-12px" style="align-content: start;">
+      <div v-if="whoisResult" class="grid grid-cols-1 gap-12px" style="align-content: start">
         <!-- Registration -->
         <div class="whois-terminal">
           <div class="whois-terminal-bar">
@@ -543,7 +682,12 @@ async function runLookup() {
             <div v-for="row in registrationRows" :key="row.label" class="whois-row">
               <span class="whois-label">{{ row.label }}</span>
               <span class="whois-value">{{ row.value }}</span>
-              <c-button circle variant="text" style="width:20px;height:20px;flex-shrink:0;" @click="copyValue(row.value)">
+              <c-button
+                circle
+                variant="text"
+                style="width: 20px; height: 20px; flex-shrink: 0"
+                @click="copyValue(row.value)"
+              >
                 <n-icon size="12" :component="copiedValue === row.value ? Check : Copy" />
               </c-button>
             </div>
@@ -554,11 +698,24 @@ async function runLookup() {
         <div v-if="dnssec" class="whois-terminal">
           <div class="whois-terminal-bar">
             <span class="whois-terminal-title">DNSSEC</span>
-            <span class="kt-tag" :class="dnssec.signed ? 'kt-tag-success' : 'kt-tag-warning'">{{ dnssec.signed ? t('tools.domain-lookup.ui.signed') : t('tools.domain-lookup.ui.unsigned') }}</span>
+            <span class="kt-tag" :class="dnssec.signed ? 'kt-tag-success' : 'kt-tag-warning'">{{
+              dnssec.signed ? t('tools.domain-lookup.ui.signed') : t('tools.domain-lookup.ui.unsigned')
+            }}</span>
           </div>
           <div class="whois-body-text">
             <template v-if="dnssec.signed">
-              {{ t('tools.domain-lookup.ui.delegationSigned') }}<span v-if="dnssec.dsCount"> {{ dnssec.dsCount !== 1 ? t('tools.domain-lookup.ui.dsRecords', { count: dnssec.dsCount }) : t('tools.domain-lookup.ui.dsRecord', { count: dnssec.dsCount }) }}</span><span v-if="dnssec.keyCount"> {{ dnssec.keyCount !== 1 ? t('tools.domain-lookup.ui.keyRecords', { count: dnssec.keyCount }) : t('tools.domain-lookup.ui.keyRecord', { count: dnssec.keyCount }) }}</span>
+              {{ t('tools.domain-lookup.ui.delegationSigned')
+              }}<span v-if="dnssec.dsCount">
+                {{
+                  dnssec.dsCount !== 1
+                    ? t('tools.domain-lookup.ui.dsRecords', { count: dnssec.dsCount })
+                    : t('tools.domain-lookup.ui.dsRecord', { count: dnssec.dsCount })
+                }}</span><span v-if="dnssec.keyCount">
+                {{
+                  dnssec.keyCount !== 1
+                    ? t('tools.domain-lookup.ui.keyRecords', { count: dnssec.keyCount })
+                    : t('tools.domain-lookup.ui.keyRecord', { count: dnssec.keyCount })
+                }}</span>
             </template>
             <template v-else>
               {{ t('tools.domain-lookup.ui.dnssecUnsigned') }}
@@ -568,19 +725,24 @@ async function runLookup() {
 
         <!-- Status -->
         <div v-if="whoisResult.status?.length" class="whois-terminal">
-          <div class="whois-terminal-bar" style="flex-wrap: wrap; gap: 6px;">
+          <div class="whois-terminal-bar" style="flex-wrap: wrap; gap: 6px">
             <span class="whois-terminal-title">{{ t('tools.domain-lookup.ui.status') }}</span>
-            <div style="display: flex; gap: 4px; flex-wrap: wrap;">
-              <span v-for="(s, i) in whoisResult.status" :key="i" class="kt-tag" :class="`kt-tag-${statusType(s)}`">{{ s }}</span>
+            <div style="display: flex; gap: 4px; flex-wrap: wrap">
+              <span v-for="(s, i) in whoisResult.status" :key="i" class="kt-tag" :class="`kt-tag-${statusType(s)}`">{{
+                s
+              }}</span>
             </div>
           </div>
-          <div v-if="whoisResult.status.some((s: string) => statusDescriptions[s.toLowerCase()])" class="whois-terminal-body">
+          <div
+            v-if="whoisResult.status.some((s: string) => statusDescriptions[s.toLowerCase()])"
+            class="whois-terminal-body"
+          >
             <div
               v-for="(s, i) in whoisResult.status.filter((s: string) => statusDescriptions[s.toLowerCase()])"
               :key="i"
               class="whois-status-entry"
             >
-              <div class="whois-status-desc" style="margin-top: 0;">
+              <div class="whois-status-desc" style="margin-top: 0">
                 {{ statusDescriptions[s.toLowerCase()] }}
               </div>
             </div>
@@ -603,17 +765,32 @@ async function runLookup() {
                   { id: 'org', label: t('tools.domain-lookup.ui.organization'), value: contact.org },
                   { id: 'email', label: t('tools.domain-lookup.ui.email'), value: contact.email },
                   { id: 'phone', label: t('tools.domain-lookup.ui.phone'), value: contact.phone },
-                ].filter(f => f.value && f.value !== 'REDACTED FOR PRIVACY' && !f.value.toLowerCase().includes('redacted'))"
+                ].filter(
+                  (f) => f.value && f.value !== 'REDACTED FOR PRIVACY' && !f.value.toLowerCase().includes('redacted'),
+                )"
                 :key="field.id"
                 class="whois-row"
               >
                 <span class="whois-label">{{ field.label }}</span>
                 <span class="whois-value">
-                  <a v-if="field.id === 'email'" :href="`mailto:${field.value}`" style="color: inherit; text-decoration: none;">{{ field.value }}</a>
-                  <a v-else-if="field.id === 'phone'" :href="`tel:${field.value}`" style="color: inherit; text-decoration: none;">{{ field.value }}</a>
+                  <a
+                    v-if="field.id === 'email'"
+                    :href="`mailto:${field.value}`"
+                    style="color: inherit; text-decoration: none"
+                  >{{ field.value }}</a>
+                  <a
+                    v-else-if="field.id === 'phone'"
+                    :href="`tel:${field.value}`"
+                    style="color: inherit; text-decoration: none"
+                  >{{ field.value }}</a>
                   <template v-else>{{ field.value }}</template>
                 </span>
-                <c-button circle variant="text" style="width:20px;height:20px;flex-shrink:0;" @click="copyValue(field.value)">
+                <c-button
+                  circle
+                  variant="text"
+                  style="width: 20px; height: 20px; flex-shrink: 0"
+                  @click="copyValue(field.value)"
+                >
                   <n-icon size="12" :component="copiedValue === field.value ? Check : Copy" />
                 </c-button>
               </div>
@@ -640,7 +817,37 @@ async function runLookup() {
       </div>
 
       <!-- RIGHT: Email DNS -->
-      <div v-if="emailChecked || loading" class="grid grid-cols-1 gap-12px" style="align-content: start;">
+      <div v-if="emailChecked || loading" class="grid grid-cols-1 gap-12px" style="align-content: start">
+        <!-- Live DNS -->
+        <div class="whois-terminal">
+          <div class="whois-terminal-bar">
+            <span class="whois-terminal-title">{{ t('tools.domain-lookup.ui.liveDns') }}</span>
+            <span class="kt-tag" :class="liveDnsResults.some((r) => r.error) ? 'kt-tag-warning' : 'kt-tag-success'">
+              {{ t('tools.domain-lookup.ui.liveDnsTag') }}
+            </span>
+          </div>
+          <div class="whois-terminal-body">
+            <div v-for="result in liveDnsResults" :key="result.type" class="dl-dns-group">
+              <span class="dl-dns-type">{{ result.type }}</span>
+              <div class="dl-dns-values">
+                <template v-if="result.answers.length">
+                  <div
+                    v-for="answer in result.answers"
+                    :key="`${result.type}-${answer.value}-${answer.ttl}`"
+                    class="whois-record-row"
+                  >
+                    <span class="whois-value">{{ answer.value }}</span>
+                    <span v-if="answer.ttl" class="dl-ttl">TTL {{ answer.ttl }}</span>
+                  </div>
+                </template>
+                <span v-else class="dl-no-record">
+                  {{ result.error ? t('tools.domain-lookup.ui.dnsFailed') : t('tools.domain-lookup.ui.noRecord') }}
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+
         <!-- Nameservers -->
         <div v-if="whoisResult?.nameservers?.length" class="whois-terminal">
           <div class="whois-terminal-bar">
@@ -648,8 +855,8 @@ async function runLookup() {
           </div>
           <div class="whois-terminal-body">
             <div v-for="(ns, i) in whoisResult.nameservers" :key="i" class="whois-record-row">
-              <span class="whois-value" style="flex: 1;">{{ ns.ldhName }}</span>
-              <c-button circle variant="text" style="width:20px;height:20px;" @click="copyValue(ns.ldhName)">
+              <span class="whois-value" style="flex: 1">{{ ns.ldhName }}</span>
+              <c-button circle variant="text" style="width: 20px; height: 20px" @click="copyValue(ns.ldhName)">
                 <n-icon size="12" :component="copiedValue === ns.ldhName ? Check : Copy" />
               </c-button>
             </div>
@@ -660,13 +867,15 @@ async function runLookup() {
         <div class="whois-terminal">
           <div class="whois-terminal-bar">
             <span class="whois-terminal-title">{{ t('tools.domain-lookup.ui.mxRecords') }}</span>
-            <span class="kt-tag" :class="`kt-tag-${emailStatusColor[emailResults.mx.status]}`">{{ emailStatusLabel[emailResults.mx.status] }}</span>
+            <span class="kt-tag" :class="`kt-tag-${emailStatusColor[emailResults.mx.status]}`">{{
+              emailStatusLabel[emailResults.mx.status]
+            }}</span>
           </div>
           <div class="whois-terminal-body">
             <template v-if="emailResults.mx.value.length > 0">
               <div v-for="(record, i) in emailResults.mx.value" :key="i" class="whois-record-row">
-                <span class="whois-value" style="flex: 1;">{{ record }}</span>
-                <c-button circle variant="text" style="width:20px;height:20px;" @click="copyValue(record)">
+                <span class="whois-value" style="flex: 1">{{ record }}</span>
+                <c-button circle variant="text" style="width: 20px; height: 20px" @click="copyValue(record)">
                   <n-icon size="12" :component="copiedValue === record ? Check : Copy" />
                 </c-button>
               </div>
@@ -681,15 +890,26 @@ async function runLookup() {
         <div class="whois-terminal">
           <div class="whois-terminal-bar">
             <span class="whois-terminal-title">{{ t('tools.domain-lookup.ui.spfRecord') }}</span>
-            <span class="kt-tag" :class="`kt-tag-${emailStatusColor[emailResults.spf.status]}`">{{ emailStatusLabel[emailResults.spf.status] }}</span>
+            <span class="kt-tag" :class="`kt-tag-${emailStatusColor[emailResults.spf.status]}`">{{
+              emailStatusLabel[emailResults.spf.status]
+            }}</span>
           </div>
           <div class="whois-terminal-body">
             <div
-              v-if="emailResults.spf.raw && emailResults.spf.raw !== t('tools.domain-lookup.ui.dnsFailed') && emailResults.spf.raw !== t('tools.domain-lookup.ui.noSpf')"
+              v-if="
+                emailResults.spf.raw
+                  && emailResults.spf.raw !== t('tools.domain-lookup.ui.dnsFailed')
+                  && emailResults.spf.raw !== t('tools.domain-lookup.ui.noSpf')
+              "
               class="whois-record-block"
             >
-              <span style="flex: 1;">{{ emailResults.spf.raw }}</span>
-              <c-button circle variant="text" style="width:20px;height:20px;flex-shrink:0;" @click="copyValue(emailResults.spf.raw ?? '')">
+              <span style="flex: 1">{{ emailResults.spf.raw }}</span>
+              <c-button
+                circle
+                variant="text"
+                style="width: 20px; height: 20px; flex-shrink: 0"
+                @click="copyValue(emailResults.spf.raw ?? '')"
+              >
                 <n-icon size="12" :component="copiedValue === emailResults.spf.raw ? Check : Copy" />
               </c-button>
             </div>
@@ -706,11 +926,18 @@ async function runLookup() {
         <div class="whois-terminal">
           <div class="whois-terminal-bar">
             <span class="whois-terminal-title">{{ t('tools.domain-lookup.ui.dkimRecords') }}</span>
-            <span class="kt-tag" :class="`kt-tag-${emailStatusColor[emailResults.dkim.status]}`">{{ emailStatusLabel[emailResults.dkim.status] }}</span>
+            <span class="kt-tag" :class="`kt-tag-${emailStatusColor[emailResults.dkim.status]}`">{{
+              emailStatusLabel[emailResults.dkim.status]
+            }}</span>
           </div>
           <div class="whois-terminal-body">
             <template v-if="emailResults.dkim.value.length > 0">
-              <div v-for="(record, i) in emailResults.dkim.value" :key="i" class="whois-record-block" style="border-bottom: 1px solid rgba(var(--kt-accent-rgb), 0.07);">
+              <div
+                v-for="(record, i) in emailResults.dkim.value"
+                :key="i"
+                class="whois-record-block"
+                style="border-bottom: 1px solid rgba(var(--kt-accent-rgb), 0.07)"
+              >
                 <span>{{ record }}</span>
               </div>
             </template>
@@ -724,15 +951,26 @@ async function runLookup() {
         <div class="whois-terminal">
           <div class="whois-terminal-bar">
             <span class="whois-terminal-title">{{ t('tools.domain-lookup.ui.dmarcRecord') }}</span>
-            <span class="kt-tag" :class="`kt-tag-${emailStatusColor[emailResults.dmarc.status]}`">{{ emailStatusLabel[emailResults.dmarc.status] }}</span>
+            <span class="kt-tag" :class="`kt-tag-${emailStatusColor[emailResults.dmarc.status]}`">{{
+              emailStatusLabel[emailResults.dmarc.status]
+            }}</span>
           </div>
           <div class="whois-terminal-body">
             <div
-              v-if="emailResults.dmarc.raw && emailResults.dmarc.raw !== t('tools.domain-lookup.ui.dnsFailed') && emailResults.dmarc.raw !== t('tools.domain-lookup.ui.noDmarc')"
+              v-if="
+                emailResults.dmarc.raw
+                  && emailResults.dmarc.raw !== t('tools.domain-lookup.ui.dnsFailed')
+                  && emailResults.dmarc.raw !== t('tools.domain-lookup.ui.noDmarc')
+              "
               class="whois-record-block"
             >
-              <span style="flex: 1;">{{ emailResults.dmarc.raw }}</span>
-              <c-button circle variant="text" style="width:20px;height:20px;flex-shrink:0;" @click="copyValue(emailResults.dmarc.raw ?? '')">
+              <span style="flex: 1">{{ emailResults.dmarc.raw }}</span>
+              <c-button
+                circle
+                variant="text"
+                style="width: 20px; height: 20px; flex-shrink: 0"
+                @click="copyValue(emailResults.dmarc.raw ?? '')"
+              >
                 <n-icon size="12" :component="copiedValue === emailResults.dmarc.raw ? Check : Copy" />
               </c-button>
             </div>
@@ -767,7 +1005,10 @@ async function runLookup() {
   font-weight: 600;
   color: var(--kt-accent);
   cursor: pointer;
-  transition: background 0.15s, border-color 0.15s, color 0.15s;
+  transition:
+    background 0.15s,
+    border-color 0.15s,
+    color 0.15s;
 }
 
 .dl-lookup-btn:hover:not(:disabled) {
@@ -781,15 +1022,130 @@ async function runLookup() {
   cursor: not-allowed;
 }
 
+.dl-results-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 0 0 16px;
+  padding: 12px 14px;
+  border: 1px solid rgba(var(--kt-accent-rgb), 0.28);
+  border-radius: 10px;
+  background: var(--kt-panel);
+}
+
+.dl-results-bar > div:first-child {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.dl-results-bar strong {
+  color: var(--n-text-color);
+  font-family: 'Montserrat', sans-serif;
+}
+
+.dl-results-bar span {
+  color: var(--n-text-color-3);
+  font-family: Consolas, 'Courier New', monospace;
+  font-size: 0.78rem;
+}
+
+.dl-results-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.dl-secondary-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 6px 10px;
+  border: 1px solid rgba(var(--kt-accent-rgb), 0.4);
+  border-radius: 7px;
+  background: transparent;
+  color: var(--kt-accent);
+  cursor: pointer;
+  font-family: 'Montserrat', sans-serif;
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.dl-secondary-btn:hover {
+  background: rgba(var(--kt-accent-rgb), 0.08);
+  border-color: var(--kt-accent);
+}
+
+.dl-dns-group {
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr);
+  gap: 8px;
+  padding: 7px 0;
+  border-bottom: 1px solid rgba(var(--kt-accent-rgb), 0.08);
+}
+
+.dl-dns-group:last-child {
+  border-bottom: 0;
+}
+
+.dl-dns-type {
+  color: var(--kt-accent);
+  font-family: Consolas, 'Courier New', monospace;
+  font-size: 0.76rem;
+  font-weight: 700;
+}
+
+.dl-dns-values {
+  min-width: 0;
+}
+
+.dl-ttl,
+.dl-no-record {
+  color: var(--n-text-color-3);
+  font-size: 0.72rem;
+}
+
+.dl-ttl {
+  flex-shrink: 0;
+  padding-left: 8px;
+  font-family: Consolas, 'Courier New', monospace;
+}
+
+@media (max-width: 640px) {
+  .dl-results-bar {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .dl-results-actions {
+    width: 100%;
+  }
+
+  .dl-secondary-btn {
+    flex: 1;
+    justify-content: center;
+  }
+}
+
 .skeleton-line {
   border-radius: 4px;
-  background: linear-gradient(90deg, rgba(255,255,255,0.05) 25%, rgba(255,255,255,0.12) 50%, rgba(255,255,255,0.05) 75%);
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.05) 25%,
+    rgba(255, 255, 255, 0.12) 50%,
+    rgba(255, 255, 255, 0.05) 75%
+  );
   background-size: 200% 100%;
   animation: shimmer 1.6s infinite;
 }
 @keyframes shimmer {
-  0% { background-position: 200% 0; }
-  100% { background-position: -200% 0; }
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
 }
 
 /* ── WHOIS terminal card ── */
@@ -894,8 +1250,12 @@ async function runLookup() {
   transition: background 0.1s;
   background: transparent !important;
 }
-.whois-record-row:last-child { border-bottom: none; }
-.whois-record-row:hover { background: rgba(var(--kt-accent-rgb), 0.05) !important; }
+.whois-record-row:last-child {
+  border-bottom: none;
+}
+.whois-record-row:hover {
+  background: rgba(var(--kt-accent-rgb), 0.05) !important;
+}
 
 /* Record row values (MX, NS) should read as data, not labels */
 .whois-record-row .whois-value {
@@ -920,7 +1280,9 @@ async function runLookup() {
   padding: 8px 12px;
   border-bottom: 1px solid rgba(var(--kt-accent-rgb), 0.07);
 }
-.whois-status-entry:last-child { border-bottom: none; }
+.whois-status-entry:last-child {
+  border-bottom: none;
+}
 
 .whois-status-desc {
   margin-top: 4px;
@@ -933,7 +1295,9 @@ async function runLookup() {
 .whois-contact-group {
   border-bottom: 1px solid rgba(var(--kt-accent-rgb), 0.1);
 }
-.whois-contact-group:last-child { border-bottom: none; }
+.whois-contact-group:last-child {
+  border-bottom: none;
+}
 
 .whois-contact-role {
   padding: 5px 12px 3px;
@@ -951,7 +1315,9 @@ async function runLookup() {
   padding: 8px 12px;
   border-bottom: 1px solid rgba(var(--kt-accent-rgb), 0.07);
 }
-.whois-remark-entry:last-child { border-bottom: none; }
+.whois-remark-entry:last-child {
+  border-bottom: none;
+}
 
 .whois-remark-title {
   font-size: 0.72rem;

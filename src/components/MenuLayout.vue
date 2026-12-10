@@ -1,8 +1,6 @@
 <script setup lang="ts">
-import { IconBrandReddit } from '@tabler/icons-vue';
 import { useStyleStore } from '@/stores/style.store';
 
-const { t } = useI18n();
 const styleStore = useStyleStore();
 const { isMenuCollapsed, isSmallScreen } = toRefs(styleStore);
 const siderPosition = computed(() => (isSmallScreen.value ? 'absolute' : 'static'));
@@ -91,14 +89,11 @@ onBeforeUnmount(() => {
     <!-- Statusbar: offset right by the sider width so the footer never sits
          under the sidebar (the sider runs full height to own the corner) -->
     <div class="kt-statusbar" :style="{ marginLeft: footerLeft }">
-      <a class="sb-link reddit-community" href="https://www.reddit.com/r/KillerTools/" aria-label="r/KillerTools" target="_blank" rel="noopener noreferrer">
-        <IconBrandReddit :size="16" :stroke-width="1.8" aria-hidden="true" />
-        <span>r/KillerTools</span>
-      </a>
+      <a class="sb-link" href="https://octagonit.au" target="_blank" rel="noopener noreferrer">Octagon IT</a>
       <span class="sb-right">
-        <span class="sb-xtra">GPLv3 - <a class="sb-link" href="https://github.com/SteveTheKiller/killer-tools-site" target="_blank" rel="noopener">{{ t('layouts.menuLayout.sourceOnGithub') }}</a> &middot; &copy;{{ new Date().getFullYear() }}</span>
+        <span class="sb-xtra">GPLv3 · Based on <a class="sb-link" href="https://github.com/CorentinTh/it-tools" target="_blank" rel="noopener">IT-Tools</a> and <a class="sb-link" href="https://github.com/SteveTheKiller/killer-tools-site" target="_blank" rel="noopener">Killer Tools</a> · &copy; {{ new Date().getFullYear() }}</span>
         <span class="sb-sep">&middot;</span>
-        <a class="sb-link" href="https://thekiller.net" target="_blank" rel="noopener">Steve the Killer</a>
+        <a class="sb-link" href="mailto:hello@octagonit.au">hello@octagonit.au</a>
       </span>
       <div class="kt-grip" aria-hidden="true" />
     </div>

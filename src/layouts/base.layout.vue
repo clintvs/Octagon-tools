@@ -9,26 +9,14 @@ import NavbarButtons from '@/components/NavbarButtons.vue';
 import ThemeDots from '@/components/ThemeDots.vue';
 import { config } from '@/config';
 import { useStyleStore } from '@/stores/style.store';
-import { NEUTRAL_THEMES, THEME_DEFAULT_ACCENT } from '@/themes';
 import { useToolStore } from '@/tools/tools.store';
 import MenuLayout from '../components/MenuLayout.vue';
 
 const themeVars = useThemeVars();
 const styleStore = useStyleStore();
 
-// Generated wordmark art, following the live theme + accent (colored themes
-// fall back to the teal site identity)
 const wmSrc = computed(() => {
-  const t = styleStore.ktTheme;
-  // Colored themes (blood/greed/cyanotic) use bespoke textured wordmarks
-  // with the warm theme-ink 'Tools' baked in.
-  // Trash Polka has no wordmark set of its own; it borrows Black's in the chosen accent
-  if (!NEUTRAL_THEMES.includes(t) && t !== 'trashpolka') {
-    return `/brand/killertools-wordmark-${t}.png`;
-  }
-  const accent = styleStore.activeAccent || THEME_DEFAULT_ACCENT[t] || 'teal';
-  const suffix = t === 'light' ? 'light' : t === 'black' || t === 'trashpolka' ? 'black' : 'dark';
-  return `/brand/killertools-wordmark-${accent}-${suffix}.png`;
+  return styleStore.ktTheme === 'dark' ? '/octagon-logo-dark.png' : '/octagon-logo-light.png';
 });
 
 const { t } = useI18n();
@@ -58,10 +46,7 @@ const tools = computed<ToolCategory[]>(() => [
           <NIcon size="25" :component="ChevronLeft" />
         </button>
         <RouterLink to="/" class="sider-logo" :aria-label="t('layouts.base.homeLabel')">
-          <!-- Brand icon: large behind the wordmark, fading toward the bottom -->
-          <img class="wm-bg" src="/app-icon-512.png" alt="" aria-hidden="true">
-          <!-- Generated beveled wordmark art (per-accent files) -->
-          <img class="wm" :src="wmSrc" alt="KillerTOOLS">
+          <img class="wm" :src="wmSrc" alt="Octagon IT">
         </RouterLink>
 
         <CollapsibleToolMenu :tools-by-category="tools" />
@@ -92,7 +77,7 @@ const tools = computed<ToolCategory[]>(() => [
         <!-- Mobile home link while the sidebar logo is hidden. -->
         <RouterLink to="/" class="tb-brand" :aria-label="t('layouts.base.homeLabel')">
           <img class="tb-brand-icon" src="/app-icon-512.png" alt="">
-          <img class="tb-brand-wm" :src="wmSrc" alt="KillerTOOLS">
+          <img class="tb-brand-wm" :src="wmSrc" alt="Octagon IT">
         </RouterLink>
 
         <c-tooltip :tooltip="$t('home.uiLib')" position="bottom">
@@ -106,10 +91,6 @@ const tools = computed<ToolCategory[]>(() => [
           <command-palette />
         </div>
 
-        <RouterLink to="/mcp" class="tb-mcp" aria-label="KillerMCP">
-          <img class="tb-mcp-mark" src="/brand/mcp.png?v=ac7ee189" alt="" aria-hidden="true">
-          <span class="tb-mcp-wordmark"><span class="tb-mcp-killer">Killer</span><span class="tb-mcp-accent">MCP</span></span>
-        </RouterLink>
         <div class="tb-spacer" flex-1 />
         <ThemeDots />
         <NavbarButtons class="tb-about" />
@@ -339,14 +320,14 @@ const tools = computed<ToolCategory[]>(() => [
   /* Top padding sets how far the taller wordmark sits below the brand icon's
      top edge so the icon still shows; 8px below so the art's baked shadow
      never touches the clip edge */
-  padding: 64px 3px 6px;
+  padding: 18px 12px;
   text-decoration: none;
   position: relative;
   overflow: hidden;
   /* Hard guarantee: the block is always taller than the icon's fade extent
      (10px top + 150px x 86% mask = 139px), so the icon can NEVER flat-cut
      against the clip edge no matter how the wordmark sizing changes */
-  min-height: 140px;
+  min-height: 96px;
 
   /* Brand icon behind the wordmark: large, dimmed, anchored to the top of the
      block (never clipped) and fading out toward the bottom */
@@ -363,8 +344,7 @@ const tools = computed<ToolCategory[]>(() => [
     /* Fade must reach FULL transparency before the container's clip edge
        (~147px block now that the wordmark art is a ~77px-tall image), otherwise
        the icon flat-cuts at the bottom */
-    -webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 1) 48%, rgba(0, 0, 0, 0) 86%);
-    mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 1) 48%, rgba(0, 0, 0, 0) 86%);
+    display: none;
     z-index: 0;
   }
 
@@ -373,7 +353,7 @@ const tools = computed<ToolCategory[]>(() => [
     position: relative;
     z-index: 1;
     display: block;
-    width: 253px;
+    width: 230px;
     height: auto;
   }
 }
