@@ -97,7 +97,7 @@ export default defineConfig({
         '/json-prettify',
         '/jwt-parser',
         '/keycode-info',
-        '/killer-scripts',
+        '/octa-scripts',
         '/lorem-ipsum-generator',
         '/m365-sku-decoder',
         '/mac-address-lookup',
